@@ -687,6 +687,7 @@
                         <li class="nav-tree">
                             <a href="papers.html" class="tree-link tree-root active">Papers</a>
                             <ul class="tree">
+                                <li><a href="papers/loomis.html" class="tree-link">Loomis</a></li>
                                 <li><a href="papers/uncork.html" class="tree-link">Uncork</a></li>
                                 <li><a href="papers/ai-coding-llms-mcp.html" class="tree-link">AI-Coding, LLMs &amp; MCP</a></li>
                             </ul>
@@ -706,6 +707,12 @@
                 <p>Long-form case studies on building with AI.</p>
             </div>
             <div class="paper-cards">
+                <div class="paper-card">
+                    <h3>Building Loomis: A Personal Research Environment with Local AI and Traceable Knowledge</h3>
+                    <p>A Case Study on Loomis: A Grounded, Multimodal Research Application. From Knowledge Collection to Evidence-Led Intelligence</p>
+                    <p class="paper-date">December 5, 2026</p>
+                    <a class="read-more" href="papers/loomis.html">Read &rarr;</a>
+                </div>
                 <div class="paper-card">
                     <h3>Building a Grounded, AI Sommelier with an On-Device Model</h3>
                     <p>A Case Study on Uncork: A Self-Taught Journey from Consumer Friction to Functional RAG-supported Edge AI</p>
@@ -780,7 +787,7 @@
 
         // Legacy links like papers.html#uncork now live at their own URLs
         (function () {
-            var map = { 'uncork': 'uncork', 'ai-coding-llms-mcp': 'ai-coding-llms-mcp', 'mcp-tooling': 'ai-coding-llms-mcp' };
+            var map = { 'loomis': 'loomis', 'uncork': 'uncork', 'ai-coding-llms-mcp': 'ai-coding-llms-mcp', 'mcp-tooling': 'ai-coding-llms-mcp' };
             var h = location.hash.slice(1);
             if (map[h]) location.replace('papers/' + map[h] + '.html');
         })();

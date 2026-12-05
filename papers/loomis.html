@@ -1,0 +1,1120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LCEERXTRF4"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-LCEERXTRF4');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building Loomis: A Personal Research Environment with Local AI and Traceable Knowledge - Sheldon De Sousa</title>
+    <meta name="description" content="A Case Study on Loomis: A Grounded, Multimodal Research Application. From Knowledge Collection to Evidence-Led Intelligence">
+    <link rel="canonical" href="https://sheldondesousa.com/papers/loomis.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Sheldon De Sousa">
+    <meta property="og:title" content="Building Loomis: A Personal Research Environment with Local AI and Traceable Knowledge">
+    <meta property="og:description" content="A Case Study on Loomis: A Grounded, Multimodal Research Application. From Knowledge Collection to Evidence-Led Intelligence">
+    <meta property="og:url" content="https://sheldondesousa.com/papers/loomis.html">
+    <meta name="twitter:card" content="summary">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Libre Caslon Text', 'Georgia', serif;
+            line-height: 1.8;
+            color: #000;
+            background: #FCFCFB;
+        }
+
+        /* Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            background: #FAFAF8;
+            color: #000;
+            padding: 3rem 1.5rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid #E2E2E1;
+        }
+
+        .sidebar h1 {
+            font-size: 1.5rem;
+            font-weight: 400;
+            margin: 0;
+            letter-spacing: -0.5px;
+            line-height: 1.3;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .profile-image {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center 30%;
+            border: 1px solid #000;
+            flex-shrink: 0;
+        }
+
+        .sidebar .tagline {
+            font-size: 0.95rem;
+            opacity: 0.8;
+            line-height: 1.6;
+            margin-bottom: 0.25rem;
+            font-family: 'Libre Caslon Text', Georgia, serif;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+        }
+
+        .sidebar .social-links {
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            opacity: 0.85;
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+        }
+
+        .sidebar nav li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar nav a {
+            color: #000;
+            text-decoration: none;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: opacity 0.3s;
+            display: inline-block;
+            border-bottom: 1px solid transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .sidebar nav a:hover {
+            border-bottom-color: #000;
+        }
+
+        .sidebar nav a.active {
+            font-weight: 700;
+        }
+
+        .sidebar footer {
+            font-size: 0.75rem;
+            color: rgba(0,0,0,0.5);
+            margin-top: auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 4rem;
+            max-width: 700px;
+            overflow-y: auto;
+        }
+
+        /* Header intro */
+        .intro-header {
+            margin-bottom: 4rem;
+            padding-bottom: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #000;
+            border-bottom: 1px solid #000;
+        }
+
+        .intro-header h2 {
+            font-size: 2.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .intro-header p {
+            font-size: 1rem;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        .intro-header p.paper-date { font-size: 14px; color: #747474; opacity: 1; margin: 0.75rem 0 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+        /* Section headers */
+        .section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+            margin-top: 3rem;
+            opacity: 0.5;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        /* Writing - Newsletter style */
+        .note {
+            margin-bottom: 3rem;
+            padding-bottom: 3rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .note:last-child {
+            border: none;
+        }
+
+        .note h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .note .meta {
+            font-size: 14px;
+            color: #747474;
+            margin-bottom: 1.25rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .note p {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .note-preview {
+            max-height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .note-preview.expanded {
+            max-height: none;
+        }
+
+        .note-preview:not(.expanded)::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(to bottom, transparent, #FCFCFB);
+        }
+
+        .expand-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #000;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: none;
+            padding: 0.5rem 0;
+            margin-top: 1rem;
+            transition: opacity 0.3s;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            cursor: pointer;
+            background: #FCFCFB;
+        }
+
+        .expand-toggle:hover {
+            opacity: 0.6;
+        }
+
+        .chevron {
+            transition: transform 0.3s;
+            font-size: 0.75rem;
+        }
+
+        .expand-toggle.expanded .chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Work section - more compact */
+        .work-list {
+            margin-bottom: 4rem;
+        }
+
+        .work-item {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .work-item:last-child {
+            border: none;
+        }
+
+        .work-item h4 {
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .work-category {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.5;
+            margin-bottom: 0.75rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .work-item p {
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        /* About section */
+        .about-content p {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 1.25rem;
+        }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            flex-direction: column;
+            gap: 5px;
+            flex-shrink: 0;
+            margin-left: auto;
+            align-self: center;
+        }
+        .hamburger span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: #000;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+        .sidebar.nav-open .hamburger span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        .sidebar.nav-open .hamburger span:nth-child(2) {
+            opacity: 0;
+        }
+        .sidebar.nav-open .hamburger span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                height: auto;
+                padding: 2rem;
+            }
+
+            .main-content {
+                padding: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 64px;
+            }
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                padding: 0;
+                height: auto;
+                border-right: none;
+                border-bottom: none;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                z-index: 100;
+                background: #FAFAF8;
+            }
+            .sidebar-header {
+                padding: 0.85rem 1.25rem;
+            }
+            .sidebar-header .profile-section {
+                margin-bottom: 0;
+                flex: 1;
+            }
+            .sidebar-header .profile-image {
+                width: 36px;
+                height: 36px;
+            }
+            .sidebar-header h1 {
+                font-size: 28px;
+            }
+            .sidebar-header h1 br {
+                display: none;
+            }
+            .hamburger {
+                display: flex;
+            }
+            .sidebar-backdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.25);
+                z-index: 99;
+            }
+            .sidebar-collapsible {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                width: 80%;
+                max-width: 340px;
+                background: #FAFAF8;
+                border-left: 1px solid #000;
+                padding: 2rem 1.5rem 5rem;
+                transform: translateX(110%);
+                transition: transform 0.35s ease;
+                z-index: 100;
+                overflow-y: auto;
+                display: block;
+            }
+            .sidebar.nav-open .sidebar-collapsible {
+                transform: translateX(0);
+            }
+            .sidebar footer {
+                display: none;
+            }
+            .sidebar.nav-open footer {
+                display: block;
+                position: fixed;
+                bottom: 0;
+                right: 0;
+                width: 80%;
+                max-width: 340px;
+                background: #FAFAF8;
+                padding: 1rem 1.5rem;
+                border-top: 1px solid #eee;
+                border-left: 1px solid #000;
+                z-index: 100;
+                margin-top: 0;
+                font-size: 14px;
+            }
+            .main-content {
+                padding: 1.5rem;
+            }
+            .intro-header h2 {
+                font-size: 32px;
+            }
+            .sidebar .tagline {
+                font-size: 20px;
+            }
+            .sidebar .social-links {
+                font-size: 18px;
+            }
+            .sidebar nav a {
+                font-size: 20px;
+            }
+            .intro-header p {
+                font-size: 18px;
+            }
+            .section-title {
+                font-size: 14px;
+            }
+            .meta {
+                font-size: 14px;
+            }
+            .note p {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 1.25rem;
+            }
+            .intro-header h2 {
+                font-size: 28px;
+            }
+            .note h3 {
+                font-size: 24px;
+            }
+            .note p {
+                font-size: 18px;
+            }
+            .meta {
+                font-size: 14px;
+            }
+            .sidebar .tagline {
+                font-size: 20px;
+            }
+        }
+        /* Papers tree menu */
+        .sidebar nav li.nav-tree > a { display: inline-block; }
+        .sidebar nav ul.tree { margin: 0.55rem 0 0.2rem 0.4rem; padding-left: 1.1rem; }
+        .sidebar nav ul.tree li { position: relative; margin: 0.45rem 0; }
+        .sidebar nav ul.tree li::before { content: ""; position: absolute; left: -1.1rem; top: 0.72em; width: 0.8rem; border-top: 1px solid #000; }
+        .sidebar nav ul.tree li::after { content: ""; position: absolute; left: -1.1rem; top: -0.45rem; height: calc(0.45rem + 0.72em); border-left: 1px solid #000; }
+        .sidebar nav ul.tree a { font-size: 0.78rem; letter-spacing: 1.2px; }
+        .sidebar nav ul.tree a.current { font-weight: 700; border-bottom-color: #000; }
+        /* Papers overview cards */
+        .paper-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+        .paper-card { border: 1px solid #2B2320; border-radius: 10px; padding: 1.5rem; background: #FAFAF8; display: flex; flex-direction: column; }
+        .paper-card h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.35rem; line-height: 1.3; margin-bottom: 0.6rem; }
+        .paper-card p { font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.75rem; }
+        .paper-card .paper-date { font-size: 14px; color: #747474; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin-top: auto; }
+        .paper-card .read-more { margin-top: 0.75rem; color: #000; font-weight: 700; text-decoration: none; border-bottom: 1px solid #000; align-self: flex-start; }
+        .paper-card .read-more:hover { opacity: 0.65; }
+        .paper-view[hidden] { display: none; }
+        .wip-tag { text-transform: none; letter-spacing: 0; font-weight: 400; font-style: italic; opacity: 0.7; white-space: nowrap; }
+        .sidebar nav ul.tree .wip-tag { font-size: 0.72rem; }
+        .intro-header h2 .wip-tag { font-size: 0.4em; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; vertical-align: middle; }
+
+        /* MCP paper charts */
+        .paper figure.mcp-chart { margin: 2rem 0; --cds-text-primary: #000; --cds-text-secondary: #6E645A; --cds-chart-categorical-1: #7A2331; --cds-chart-categorical-2: #4F7C8A; --cds-chart-categorical-3: #B07D2B; --cds-chart-muted: #CFC8BF; --cds-chart-axis: #9A8F82; --cds-chart-status-good: #5E8C61; --cds-bg: #FCFCFB; }
+        .paper figure.mcp-chart svg { display: block; width: 100%; height: auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; border: 1px solid #2B2320; border-radius: 6px; background: #FCFCFB; margin: 0 0 12px; }
+        @media (max-width: 768px) { .paper figure.mcp-chart { overflow-x: auto; } .paper figure.mcp-chart svg { min-width: 640px; } }
+        /* Sprint capacity charts (sc-): drawn at runtime from one SPRINT data object */
+        .paper figure.sc-fig { margin: 2rem 0; }
+        .sc-fig {
+            --sc-maroon: #7A2331; --sc-maroon-tint: #DDBFC3; --sc-grey: #CFC8BF; --sc-teal: #2F6F73; --sc-teal-tint: #AFCFD1;
+            --sc-amber: #C98A1B; --sc-amber-text: #8A5A00; --sc-slate: #7A7268; --sc-fg: #000; --sc-muted: #6E645A;
+            --sc-line: #E2DDD4; --sc-panel: #FCFCFB; --sc-on-dark: #FFFFFF; --sc-on-amber: #1D1A17;
+        }
+        .sc-box { border: 1px solid #2B2320; border-radius: 6px; background: var(--sc-panel); padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0 0 12px; }
+        .sc-title { font: 600 15px/1.3 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--sc-fg); }
+        .sc-plot { min-width: 0; width: 100%; }
+        .sc-plot svg { display: block; max-width: 100%; overflow: visible; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .sc-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--sc-muted); }
+        .sc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .sc-sw { width: 11px; height: 11px; border-radius: 2px; display: inline-block; flex: none; }
+        .sc-bg-maroon { background: var(--sc-maroon); } .sc-bg-tint { background: var(--sc-maroon-tint); } .sc-bg-grey { background: var(--sc-grey); }
+        .sc-bg-teal { background: var(--sc-teal); } .sc-bg-tealtint { background: var(--sc-teal-tint); } .sc-bg-amber { background: var(--sc-amber); }
+        .sc-note { font: 12px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--sc-muted); }
+        .sc-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+        .sc-tabs button { font: 500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--sc-fg); background: transparent; border: 1px solid var(--sc-line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+        .sc-tabs button[aria-pressed="true"] { background: var(--sc-fg); color: var(--sc-panel); border-color: var(--sc-fg); }
+        .sc-tabs button:focus-visible { outline: 2px solid var(--sc-teal); outline-offset: 2px; }
+        .sc-tbl { overflow-x: auto; }
+        .paper table.sc-table { min-width: 440px; font-size: 13px; font-variant-numeric: tabular-nums; margin: 0; }
+        .sc-table th, .sc-table td { white-space: nowrap; }
+        .sc-table th:not(:first-child), .sc-table td:not(:first-child) { text-align: right; }
+        .sc-table .sc-pos { color: var(--sc-teal); font-weight: 600; }
+        .sc-table .sc-warn { color: var(--sc-amber-text); font-weight: 600; }
+        .sc-tx { font-size: 11px; fill: var(--sc-muted); }
+        .sc-tb { font-weight: 600; fill: var(--sc-fg); }
+        .sc-tv { font-weight: 600; fill: var(--sc-fg); }
+        .sc-tt { font-weight: 600; fill: var(--sc-teal); }
+        .sc-ta { font-weight: 600; fill: var(--sc-amber-text); }
+        .sc-gl { stroke: var(--sc-line); stroke-width: 1; }
+        .sc-zero { stroke: var(--sc-muted); stroke-width: 1; }
+        .sc-dash { stroke-dasharray: 3 3; }
+        .sc-br { stroke: var(--sc-muted); stroke-width: 1; fill: none; }
+        .sc-capl { stroke: var(--sc-fg); stroke-width: 1.3; stroke-dasharray: 5 3; }
+        .sc-tgt { stroke: var(--sc-teal); stroke-width: 1.5; stroke-dasharray: 5 3; }
+        .sc-seg { stroke: var(--sc-panel); stroke-width: 1.5; }
+        .sc-f-maroon { fill: var(--sc-maroon); } .sc-f-tint { fill: var(--sc-maroon-tint); } .sc-f-grey { fill: var(--sc-grey); }
+        .sc-f-teal { fill: var(--sc-teal); } .sc-f-tealtint { fill: var(--sc-teal-tint); } .sc-f-amber { fill: var(--sc-amber); } .sc-f-slate { fill: var(--sc-slate); }
+        .sc-on-l { fill: var(--sc-fg); } .sc-on-d { fill: var(--sc-on-dark); } .sc-on-a { fill: var(--sc-on-amber); }
+        @media (prefers-reduced-motion: no-preference) { .sc-tabs button { transition: background .15s, color .15s; } }
+
+        /* Paper */
+        .paper h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.3; margin: 2rem 0 1rem; padding-top: 48px; border-top: 1px solid rgba(43,35,32,.1); font-family: 'Playfair Display', serif; }
+        .paper h2:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+        .paper h3 { font-size: 1.15rem; font-weight: 600; margin: 2rem 0 .5rem; color: #7A2331; font-family: 'Playfair Display', serif; }
+        .paper h4 { font-size: 1rem; font-weight: 600; margin: 2.5rem 0 .5rem; color: #000; font-family: 'Playfair Display', serif; }
+        .paper p, .paper li { font-size: 16px; line-height: 1.8; margin: 0 0 1.2rem; }
+        .paper ul, .paper ol { padding-left: 1.4rem; margin-bottom: 1.2rem; }
+        .paper ul.tight-list li { margin-bottom: 0; }
+        .paper a { color: #7A2331; }
+        .paper figure { margin: 2rem 0; }
+        .paper figure img { display: block; width: 100%; height: auto; margin: 0 0 12px; border: 1px solid #2B2320; border-radius: 6px; }
+        .paper .img-group { border: 1px solid #2B2320; border-radius: 6px; overflow: hidden; margin: 0 0 12px; }
+        .paper .img-group img { border: 0; border-radius: 0; margin: 0; }
+        .paper figcaption { color: #9A8F82; font-size: .85rem; text-align: center; }
+        .paper p.callout, .paper div.callout { background: rgba(154,143,130,.16); border-left: 4px solid #74716C; border-radius: 0 10px 10px 0; padding: 14px 18px; font-size: 15px; line-height: 1.7; }
+        .paper div.callout { margin: 0 0 1.2rem; }
+        .paper p.tldr-title { margin: 2rem 0 1rem; padding-top: 48px; border-top: 1px solid rgba(43,35,32,.1); font-weight: 700; }
+        .paper .table-wrap.tldr-wrap { margin: 0 0 1.5rem; overflow: hidden; background: rgba(154,143,130,.16); border-radius: 10px; }
+        .paper table.tldr-table { table-layout: fixed; }
+        .paper h2[id="1-introduction"] { border-top: 2px solid #2B2320; }
+        .paper table.spec-table tbody tr:last-child td { border-bottom: 0; }
+        .paper .table-wrap.no-end-rule tbody tr:last-child td { border-bottom: 0; }
+        .paper table.spec-table td:first-child { color: #6E645A; font-weight: 600; }
+        .paper table.tldr-table .tldr-note { display: block; margin-top: .75em; font-size: calc(1em - 2px); font-style: normal; font-weight: 700; }
+        .paper table.tldr-table .tldr-note::before { content: "\2022"; font-size: .75em; margin-right: .5em; vertical-align: .1em; }
+        .paper table.tldr-table th { color: #7A2331; }
+        .paper table.tldr-table th, .paper table.tldr-table td { padding-top: 1.1em; padding-bottom: 1.1em; }
+        .paper table.tldr-table tbody tr:last-child td { border-bottom: 0; }
+        .paper table.tldr-table td, .paper table.tldr-table th { white-space: normal; overflow-wrap: anywhere; }
+        @media (max-width: 768px) { .paper table.tldr-table col:first-child { width: 34% !important; } .paper table.tldr-table col:last-child { width: 66% !important; } }
+        .paper div.callout ul { margin: 0; padding-left: 1.2rem; }
+        .paper div.callout li { font-size: inherit; line-height: inherit; margin: 0 0 .4rem; }
+        .paper div.callout li:last-child { margin-bottom: 0; }
+        .paper td p, .paper th p { font-size: inherit; line-height: inherit; margin: 0; }
+        .paper td p + p { margin-top: .6em; }
+        .paper td li, .paper th li { font-size: inherit; line-height: inherit; margin: 0 0 .4rem; }
+        .paper td li:last-child, .paper th li:last-child { margin-bottom: 0; }
+        .paper td ul, .paper td ol { margin: 0; }
+        .paper .table-wrap { overflow-x: auto; margin: 2rem 0; }
+        .paper table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+        .paper th, .paper td { padding: .55em .7em; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(43,35,32,.1); }
+        .paper td[colspan] { padding-top: 1.6em; }
+        .paper table.results-table { table-layout: fixed; }
+        @media (min-width: 769px) { .paper table.results-table td:not(:first-child) { white-space: nowrap; } }
+        .paper th { color: #6E645A; font-weight: 600; border-bottom: 1px solid #2B2320; }
+        .paper h4 + .table-wrap { margin-top: .75rem; }
+        .paper p.table-key { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: -1.5rem 0 2rem; font-size: 14px; line-height: 1.5; }
+        .paper p.table-lead { margin-bottom: 0; }
+        .paper p.table-lead + .table-wrap { margin-top: .75rem; }
+        .paper .blur-overlay { position: relative; filter: blur(6px); opacity: .85; user-select: none; pointer-events: none; }
+
+        /* Search box */
+        .search-row { display: flex; align-items: center; gap: 0.3rem; }
+        .search-input-wrap { display: flex; align-items: center; border: 1px solid #ccc; border-radius: 3px; overflow: hidden; flex: 1; }
+        .search-input-wrap input { flex: 1; border: none; outline: none; padding: 0.56rem 0.4rem; font-size: 0.75rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: transparent; min-width: 0; }
+        .search-clear { background: none; border: none; cursor: pointer; padding: 0 0.35rem; font-size: 0.75rem; color: #999; line-height: 1; display: none; }
+        .search-clear:hover { color: #000; }
+        .search-go { background: #000; color: #fff; border: none; padding: 0.56rem 0.55rem; font-size: 0.75rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing: 0.5px; cursor: pointer; border-radius: 3px; white-space: nowrap; }
+        .search-go:hover { opacity: 0.75; }
+
+        /* Separator between search and menu items (matches the rule under page titles) */
+        .sidebar nav li.nav-separator {
+            border-top: 1px solid #000;
+            margin: 0.9rem 0 0.9rem;
+            height: 0;
+        }
+
+        /* Mobile: keep search visible in the fixed top bar */
+        .mobile-search { display: none; }
+        @media (max-width: 768px) {
+            body { padding-top: 116px; }
+            .mobile-search { display: block; padding: 0 1.25rem 0.75rem; }
+            .sidebar nav li.nav-search, .sidebar nav li.nav-separator { display: none; }
+        }
+    
+
+        /* Body text: 16px desktop, 18px phone */
+        @media (max-width: 768px) {
+            .note p, .note li, .note ul li, .about-content p, .work-item p,
+            .paper p, .paper li, .article-content p, .article-content > ul > li {
+                font-size: 18px;
+            }
+            .paper table {
+                font-size: 16px;
+            }
+                    font-size: 16px;
+            }
+            .paper p.callout, .paper div.callout {
+                font-size: 16px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="../layout.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <header class="site-header">
+            <div class="header-top">
+                <div class="brand">
+                    <img src="../Images/profile.webp?v=6" alt="Sheldon De Sousa" class="profile-image">
+                    <div class="brand-text">
+                        <h1>Sheldon De Sousa</h1>
+                        <p class="tagline tagline-desktop">Product Manager | AI Optimist</p>
+                    </div>
+                </div>
+                <div class="header-search">
+                    <div class="search-row">
+                                <div class="search-input-wrap">
+                                    <input type="text" id="notes-search" placeholder="Search notes…" autocomplete="off">
+                                    <button class="search-clear" id="search-clear-btn" aria-label="Clear search" onclick="clearSearch()">&#x2715;</button>
+                                </div>
+                                <button class="search-go" onclick="runSearch()">Go</button>
+                            </div>
+                </div>
+                <button class="hamburger" aria-label="Toggle navigation" onclick="toggleNav(this)">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+            <div class="mobile-search">
+                            <div class="search-row">
+                                <div class="search-input-wrap">
+                                    <input type="text" id="notes-search-m" placeholder="Search notes…" autocomplete="off">
+                                    <button class="search-clear" id="search-clear-btn-m" aria-label="Clear search" onclick="clearSearch()">&#x2715;</button>
+                                </div>
+                                <button class="search-go" onclick="runSearch()">Go</button>
+                            </div>
+                </div>
+            <div class="menu">
+                <p class="tagline tagline-menu">Product Manager | AI Optimist</p>
+                <nav>
+                    <ul>
+                        <li><a href="../index.html">About me</a></li>
+                        <li><a href="../notes.html">My Notes</a></li>
+                        <li><a href="../working-with-ai.html">Working with AI</a></li>
+                        <li><a href="../social-experiments.html">Social Experiments</a></li>
+                        <li><a href="../personal-projects.html">Vibe-Coding</a></li>
+                        <li class="nav-tree">
+                            <a href="../papers.html" class="tree-link tree-root active">Papers</a>
+                            <ul class="tree">
+                                <li><a href="uncork.html" class="tree-link">Uncork</a></li>
+                                <li><a href="loomis.html" class="tree-link current">Loomis</a></li>
+                                <li><a href="ai-coding-llms-mcp.html" class="tree-link">AI-Coding, LLMs &amp; MCP</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </nav>
+                <p class="social-links"><span class="connect-label">Let's connect: </span><a href="https://www.linkedin.com/in/sheldondesousa" target="_blank" rel="noopener noreferrer" title="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="#0A66C2" style="vertical-align:middle;"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a></p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <!-- Main Content -->
+        <main class="main-content">
+          <section class="paper-view" id="view-loomis" data-title="Building Loomis: A Personal Research Environment with Local AI and Traceable Knowledge">
+
+            <div class="intro-header">
+                <h2>Building Loomis: A Personal Research Environment with Local AI and Traceable Knowledge</h2>
+                <p>A Case Study on Loomis: A Grounded, Multimodal Research Application. From Knowledge Collection to Evidence-Led Intelligence</p>
+                <p class="paper-date">December 5, 2026</p>
+            </div>
+
+            <article class="paper">
+<p class="tldr-title">TL;DR</p>
+<div class="table-wrap tldr-wrap"><table class="tldr-table"><colgroup><col style="width:26%"><col style="width:74%"></colgroup><thead><tr><th style="text-align:left">Focus</th><th style="text-align:left">What I did</th></tr></thead><tbody><tr><td style="text-align:left">AI Product Strategy &amp; Architecture</td><td style="text-align:left">Designed and built a desktop research application that separates cloud-based knowledge storage from local AI inference, using Google Drive and LM Studio.</td></tr><tr><td style="text-align:left">Knowledge Management</td><td style="text-align:left">Established a pipeline for capturing web articles, importing documents, preserving original material and maintaining a searchable knowledge repository.</td></tr><tr><td style="text-align:left">Retrieval-Augmented Generation (RAG)</td><td style="text-align:left">Implemented local embeddings, semantic retrieval, multi-document research and source verification to ground model-generated responses in saved material.</td></tr><tr><td style="text-align:left">Architectural Optimisation</td><td style="text-align:left">Moved indexing upstream, preparing knowledge after ingestion rather than initiating the computational work when a user asks a question.</td></tr><tr><td style="text-align:left">Multimodal Intelligence</td><td style="text-align:left">Introduced image and chart retrieval from supported web articles, using a separate local embedding service and vision-capable language models.</td></tr><tr><td style="text-align:left">Latency &amp; Resource Management</td><td style="text-align:left">Investigated response latency and memory contention, reducing the time to the first answer word for a tested reasoning-enabled question from approximately 82s to 12–14s.</td></tr><tr><td style="text-align:left">Research Continuity</td><td style="text-align:left">Implemented persistent conversations, scoped conversational memory, historical evidence checks and readable Markdown exports.</td></tr><tr><td style="text-align:left">Observations</td><td style="text-align:left">Running intelligence locally gives the user greater control over inference, but introduces dependencies on hardware, model capabilities, resource allocation and the quality of the retrieval architecture.</td></tr></tbody></table></div>
+<div class="table-wrap"><table class="spec-table"><colgroup><col style="width:26%"><col style="width:74%"></colgroup><tbody><tr><td style="text-align:left">Device</td><td style="text-align:left">Mac</td></tr><tr><td style="text-align:left">Model Runtime</td><td style="text-align:left">LM Studio</td></tr><tr><td style="text-align:left">Knowledge Storage</td><td style="text-align:left">Google Drive</td></tr><tr><td style="text-align:left">Validation</td><td style="text-align:left">209 backend tests, 13 browser test suites and a successful production build, as recorded in the latest build history.</td></tr></tbody></table></div>
+<h2 id="1-introduction">Introduction</h2>
+<p>The process of acquiring knowledge has become remarkably convenient. Making use of that knowledge, however, remains a surprisingly fragmented experience.</p>
+<p>We come across an interesting article, save it to a reading list, download a research paper, bookmark a website, or store a document in Google Drive. Over time, we accumulate a collection of material that reflects our interests, professional pursuits and curiosity. Much of it was saved with the intention of returning to it at some point.</p>
+<p>The problem is that returning to it often requires remembering what we saved in the first place.</p>
+<p>Traditional file systems are quite good at organising information when we know what we&#x27;re looking for. They are considerably less helpful when what we remember is an idea, a loosely formed argument, or a passage from something we read several months ago.</p>
+<p>Large language models introduce an interesting opportunity here. Could I build an application that allows me to converse with the knowledge I&#x27;ve accumulated, draw connections across different sources, and explore ideas without having to manually locate and read every relevant document?</p>
+<p>More importantly, could I do this using intelligence running on my own computer, whilst retaining the ability to examine the material behind the AI&#x27;s responses?</p>
+<p>My earlier experimentation with Uncork explored the capabilities and limitations of a small, on-device language model, particularly when grounding its responses in a defined body of knowledge. Loomis presented a somewhat different challenge. The knowledge base wouldn&#x27;t be static, the subject matter wouldn&#x27;t be constrained to a single domain, and the user would continually introduce material that the system had never encountered before.</p>
+<p>The application would need to manage the knowledge as much as it managed the intelligence.</p>
+<p>That became the premise for Loomis, originally called eBrain.</p>
+<h3 id="executive-summary">Executive Summary</h3>
+<p>Loomis is a desktop research application that combines a personal knowledge repository with locally hosted language models and Retrieval-Augmented Generation (RAG).</p>
+<p>The application allows users to capture articles from the web, import documents, organise material in Google Drive, and converse with that collection using language models running locally through LM Studio.</p>
+<p>The model is interchangeable. The knowledge repository isn&#x27;t tied to the model, nor is a conversation necessarily restricted to a single document. Relevant passages can be retrieved from multiple sources, presented to the model and referenced in its response.</p>
+<p>The user can inspect those references, read the underlying passages and return to the original material.</p>
+<p>The development of Loomis involved considerably more than connecting a file repository to a language model. It required establishing how information enters the system, how it is represented for retrieval, how it remains consistent with the original material, and how the application manages the computational demands of local inference.</p>
+<p>This case study walks through those decisions, the problems that surfaced during development, and the architecture that emerged as a result.</p>
+<h3 id="what-the-app-does">What the App Does</h3>
+<p>There are five principal activities that make up the Loomis experience.</p>
+<p><strong>Collect</strong> allows the user to save articles from the web or import existing documents. Supported formats include PDF, Word, EPUB, Markdown and plain text. Web articles are preserved as PDF and Markdown, whilst imported documents retain their original format alongside a searchable representation of their contents.</p>
+<p><strong>Library</strong> provides a dedicated space to browse and manage the material accumulated over time. The underlying files reside in Google Drive, rather than being confined to a proprietary document repository.</p>
+<p><strong>Conversations</strong> allows the user to ask questions, explore a subject, compare information across documents, or engage in a general conversation with a locally hosted language model.</p>
+<p><strong>Sources</strong> provides access to the material used to ground an answer. Numbered citations open contextual previews of the evidence, with the relevant passages highlighted where supported.</p>
+<p><strong>Conversation History</strong> retains research sessions, allowing users to reopen a conversation, rename it, assign tags, export it as Markdown, or continue exploring a subject from where they left off.</p>
+<p>The objective was to make these activities feel like parts of the same research process rather than separate utilities that happen to reside within the same application.</p>
+<h2 id="three-gaps-and-an-opportunity">Three Gaps and an Opportunity</h2>
+<p>The premise for Loomis came from three observations and a technical curiosity.</p>
+<h3 id="a-the-retrieval-gap">A. The Retrieval Gap</h3>
+<p>Most personal knowledge repositories rely on some combination of folders, filenames, tags and keyword searches.</p>
+<p>These mechanisms work reasonably well when the user is familiar with the contents of their repository and knows enough about the material to describe what they&#x27;re looking for.</p>
+<p>However, as the repository accumulates a substantial body of knowledge over months or years, that familiarity becomes increasingly difficult to maintain. The user may remember the essence of an argument but not the words used to articulate it. In other instances, they may have forgotten that they possess material relevant to a particular subject altogether.</p>
+<p>An article saved two years ago in an entirely different context might contain an observation that is pertinent to a problem the user is exploring today. Unless the user is aware of its existence and recognises that connection, there may be little reason to search for it.</p>
+<p>The challenge, therefore, isn&#x27;t confined to retrieving information the user knows exists. It also concerns discovering relevant knowledge within a collection whose contents the user may no longer be fully aware of.</p>
+<p>There is also a distinction between finding a document and finding an answer.</p>
+<p>A search that returns ten relevant documents has helped narrow the user&#x27;s field of enquiry, but the responsibility of reading, interpreting and synthesising that material still sits with the user.</p>
+<p>I wanted to explore whether semantic retrieval and language models could help bridge these gaps, allowing the user to formulate an enquiry without requiring prior knowledge of which documents might contain the answer.</p>
+<p>The opportunity was to make the knowledge accumulated within the repository useful even when the user could no longer consciously account for everything it contained.</p>
+<h3 id="b-the-grounding-gap">B. The Grounding Gap</h3>
+<p>A conventional conversation with an LLM can be remarkably informative. However, it isn&#x27;t always apparent where the information in its response originates, which parts are factual, or which parts are plausible constructions of the model.</p>
+<p>This becomes particularly important when using AI for research rather than casual conversation.</p>
+<p>Giving the model access to a document doesn&#x27;t automatically resolve the problem. Nor does attaching a citation to a paragraph necessarily mean that the cited material supports the claim being made.</p>
+<p>The system needs to establish a relationship between the question, the retrieved material, the generated answer and the evidence presented to the user.</p>
+<p>I wanted Loomis to make that relationship visible.</p>
+<h3 id="c-the-continuity-gap">C. The Continuity Gap</h3>
+<p>Research rarely concludes with a single question.</p>
+<p>An answer introduces another line of enquiry. A passage from one article prompts a comparison with something else. A conversation may remain dormant for several days before a new piece of information makes it relevant again.</p>
+<p>A knowledge repository without persistent research context addresses only part of this process.</p>
+<p>I wanted the application to retain not just the documents, but the conversations that emerged from exploring them.</p>
+<h3 id="d-the-technical-opportunity">D. The Technical Opportunity</h3>
+<p>Beyond solving a practical problem, there was a motivation to continue experimenting with locally hosted language models.</p>
+<p>Uncork had been an exercise in working within the computational constraints of a mobile phone. Loomis offered the opportunity to explore a desktop environment with interchangeable models, local embedding services, multimodal capabilities and a considerably broader knowledge domain.</p>
+<p>The question was how far the surrounding architecture could extend the usefulness of the intelligence running locally.</p>
+<h2 id="scoping-the-solution-separating-knowledge-from-intelligence">Scoping the Solution: Separating Knowledge from Intelligence</h2>
+<p>One of the earliest decisions was to separate the storage of knowledge from the intelligence used to interpret it.</p>
+<p>Google Drive would hold the material. LM Studio would provide the environment in which language models ran locally. Loomis would sit between the two, managing the ingestion of information, retrieval, conversations and the presentation of evidence.</p>
+<div class="table-wrap"><table><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th style="text-align:left">Component</th><th style="text-align:left">Responsibility</th></tr></thead><tbody><tr><td style="text-align:left">Google Drive</td><td style="text-align:left">Storage and organisation of original source material and derived documents.</td></tr><tr><td style="text-align:left">Loomis</td><td style="text-align:left">Knowledge ingestion, retrieval orchestration, conversation management and source presentation.</td></tr><tr><td style="text-align:left">Local embedding services</td><td style="text-align:left">Representing text and supported images for semantic retrieval.</td></tr><tr><td style="text-align:left">LM Studio</td><td style="text-align:left">Hosting language models and facilitating local inference.</td></tr><tr><td style="text-align:left">Local application storage</td><td style="text-align:left">Maintaining the state required by the desktop experience.</td></tr></tbody></table></div>
+<p>The separation was deliberate.</p>
+<p>I didn&#x27;t want the knowledge repository to become dependent on a particular language model. Models are evolving rapidly, and the characteristics that make one suitable for a particular task may make another more appropriate for something else.</p>
+<p>A model might be particularly good at reasoning but relatively slow. Another might be more conversational. A third might be capable of interpreting images alongside text.</p>
+<p>The user should be able to change the intelligence without having to reconstruct the knowledge repository, provided the surrounding services and models remain compatible.</p>
+<p>It is worth clarifying that Loomis is not an entirely offline application. Google Drive and the capture of web articles introduce connectivity dependencies. The distinction is that language-model inference and the implemented embedding processes run locally.</p>
+<p>Local intelligence and an offline product are two different propositions.</p>
+<h3 id="the-first-version">The First Version</h3>
+<p>The original application, eBrain, began with a fairly conventional three-panel workspace.</p>
+<p>The left-hand panel contained the knowledge library, the centre housed the conversation, and the right-hand panel displayed sources.</p>
+<p>The layout reflected the initial mental model of the product: the user would select or explore knowledge, converse with it, and examine the material used in the response.</p>
+<p>A product requirements document, sequenced backlog and GitHub repository established the foundation for development.</p>
+<p>Getting the individual components to work was the relatively straightforward part of defining the experience. Getting them to behave coherently when brought together introduced a different set of problems.</p>
+<h2 id="making-local-intelligence-usable">Making Local Intelligence Usable</h2>
+<h3 id="working-with-lm-studio">Working with LM Studio</h3>
+<p>LM Studio provides the ability to run and interact with language models locally. Integrating it into Loomis meant users could select from installed models without having to use LM Studio as the primary conversational interface.</p>
+<p>However, the ability to send a request to a local model is only a small part of making local inference usable within a product.</p>
+<p>A model needs to be available, loaded and ready to respond. Loading a model consumes resources. Switching between models introduces further computational overhead. A request may take considerably longer than anticipated, and the user may decide to terminate it.</p>
+<p>The application gradually took responsibility for these interactions.</p>
+<p>Model selection, loading indicators, readiness checks, streamed responses and a Stop control were introduced. Further iterations improved the naming of models, added confirmation before switching, and released the previous model to avoid retaining unnecessary allocations in memory.</p>
+<p>Thinking controls were subsequently introduced for models that supported configurable reasoning behaviour.</p>
+<p>This exposed an interesting product challenge.</p>
+<p>When we use a cloud-hosted AI service, much of the infrastructure responsible for making the model available is abstracted from us. With locally hosted intelligence, that infrastructure becomes part of the user&#x27;s immediate computing environment.</p>
+<p>The product has to account for it.</p>
+<p>A model&#x27;s intelligence is of little practical value if the application cannot reliably determine whether it is ready to respond.</p>
+<h3 id="thinking-as-a-product-control">Thinking as a Product Control</h3>
+<p>Reasoning-capable models introduce another trade-off between the quality of a response and the time it takes to produce one.</p>
+<p>Not every question warrants extended reasoning.</p>
+<p>A request to summarise a short passage, for instance, may not require the same computational effort as a question that asks the model to reconcile several conflicting arguments across multiple documents.</p>
+<p>Giving the user control over Thinking mode, where the selected model supports it, allows the application to accommodate these different intentions.</p>
+<p>There is, however, a limitation. A model spending longer on a response doesn&#x27;t necessarily make that response more accurate. The usefulness of additional reasoning remains dependent on the model&#x27;s capabilities and the quality of the information supplied to it.</p>
+<p>That distinction becomes particularly important in a RAG-supported research environment.</p>
+<h2 id="building-the-knowledge-repository">Building the Knowledge Repository</h2>
+<h3 id="from-file-storage-to-usable-knowledge">From File Storage to Usable Knowledge</h3>
+<p>Google Drive was chosen to hold the knowledge repository.</p>
+<p>The intention was to retain a collection of recognisable documents that could be accessed independently of Loomis, rather than make the application the sole means of interpreting or accessing the user&#x27;s material.</p>
+<p>This also influenced how articles and documents were imported.</p>
+<p>Web articles are captured in two representations: PDF and Markdown. The former preserves a document-oriented version of the material, whilst the latter provides a representation that can be processed for retrieval.</p>
+<p>Imported documents retain their original format alongside an extracted, searchable text copy.</p>
+<p>Google&#x27;s file chooser was also integrated to allow the user to select documents residing elsewhere in Drive. Loomis can bring that material into its knowledge repository without modifying the source files from which it originated.</p>
+<p>The distinction between the original document and its searchable representation became an important architectural consideration.</p>
+<p>The former is the material the user can return to. The latter is a means of making that material accessible to the retrieval system.</p>
+<p>Neither replaces the other.</p>
+<h3 id="maintaining-the-integrity-of-the-repository">Maintaining the Integrity of the Repository</h3>
+<p>Once a knowledge repository is allowed to evolve, the application needs to account for changes.</p>
+<p>A document may be imported unsuccessfully, modified in Drive or removed from the library. A Google connection may need to be renewed. The files that exist in the repository and the records used by the retrieval system may fall out of alignment.</p>
+<p>These are fairly mundane problems in the context of an AI application, but their implications are significant.</p>
+<p>A deleted document, for example, shouldn&#x27;t continue to surface as evidence simply because its searchable representation remains in a local index.</p>
+<p>Equally, an unsuccessful import shouldn&#x27;t leave behind the impression that the material is available for research when it isn&#x27;t.</p>
+<p>Connection renewal, import retries, background checks for changes in Drive and deletion cleanup were introduced to improve consistency between the knowledge repository and its derived search records.</p>
+<p>These components have little to do with the language model itself. Yet the reliability of the model-supported experience is partly determined by how well they work.</p>
+<h2 id="introducing-rag-making-knowledge-discoverable">Introducing RAG: Making Knowledge Discoverable</h2>
+<h3 id="searching-for-meaning-rather-than-words">Searching for Meaning Rather Than Words</h3>
+<p>Semantic search introduces a different way of interacting with a collection of documents.</p>
+<p>Rather than relying exclusively on the words present in a search query, an embedding model represents passages of text as numerical vectors. These representations allow the system to identify passages that may be conceptually related to a question, even when the wording differs.</p>
+<p>Consider a collection of articles on product strategy.</p>
+<p>A user might ask:</p>
+<p><em>What are the risks of prioritising short-term performance over long-term customer value?</em></p>
+<p>A relevant passage may discuss incentive structures, retention, quarterly targets or organisational decision-making without using the exact words in the question.</p>
+<p>Semantic retrieval gives the application a mechanism for finding potentially relevant material across those different expressions of an idea.</p>
+<p>The language model can then interpret the retrieved passages in the context of the question.</p>
+<p>This is the premise behind Retrieval-Augmented Generation in Loomis.</p>
+<p>Rather than relying exclusively on what the model acquired during training, the application supplies material from the user&#x27;s own knowledge repository at the point of inference.</p>
+<h3 id="the-architectural-decision-when-should-knowledge-be-indexed">The Architectural Decision: When Should Knowledge Be Indexed?</h3>
+<p>An important decision during development concerned when the application should prepare documents for retrieval.</p>
+<p>Conceptually, the process could happen at two points.</p>
+<p>The application could wait for a user to ask a question, identify material that hadn&#x27;t been processed, prepare it, and then begin retrieving relevant passages.</p>
+<p>Alternatively, it could prepare that material shortly after it enters the repository.</p>
+<p>I opted for the latter.</p>
+<p>The first approach introduces a computational dependency at precisely the moment the user expects the application to respond. As the library grows, the implications of deferring that work become increasingly problematic.</p>
+<p>The second approach moves the work upstream.</p>
+<p>Once a document is saved, Loomis begins preparing its contents for semantic retrieval in the background. When the user subsequently asks a question, the application can work with material that has already been indexed, assuming processing has completed successfully.</p>
+<p>The resulting flow is as follows:</p>
+<p><strong>Knowledge ingestion</strong></p>
+<p>Save document → Extract content → Generate embeddings → Update search index</p>
+<p><strong>Research</strong></p>
+<p>Ask question → Retrieve relevant passages → Verify source material → Supply context to model → Generate response → Present evidence</p>
+<p>This was as much a product decision as it was an architectural one.</p>
+<p>Saving an article and asking a question are two activities with different user expectations. The former provides an opportunity to prepare material. The latter calls for responsiveness.</p>
+<p>There is still a trade-off. Preparing knowledge in the background consumes computational resources, potentially whilst the user is interacting with a locally hosted model.</p>
+<p>The architecture has to accommodate both activities.</p>
+<h2 id="grounding-the-answer-retrieval-verification-and-attribution">Grounding the Answer: Retrieval, Verification and Attribution</h2>
+<h3 id="from-single-document-interaction-to-multi-document-research">From Single-Document Interaction to Multi-Document Research</h3>
+<p>A conversation with a single document is useful, but it doesn&#x27;t fully exploit the potential of an accumulated knowledge repository.</p>
+<p>Research often involves drawing together information from different sources, particularly when the question concerns a theme rather than an individual document.</p>
+<p>Loomis was extended to retrieve relevant passages from multiple documents and provide that material to the answering model.</p>
+<p>This changes the role of the application considerably.</p>
+<p>It is no longer simply responsible for passing a document to a model. It needs to determine which portions of a collection are relevant to the user&#x27;s enquiry and assemble an appropriate body of evidence.</p>
+<p>There is an important limitation here.</p>
+<p>Semantic similarity isn&#x27;t the same as evidential relevance.</p>
+<p>A passage might be closely related to the subject of a question without actually supporting the proposition being investigated. Equally, an important passage might be expressed in a manner that makes it difficult for the retrieval system to identify.</p>
+<p>The quality of retrieval therefore influences the quality of the eventual answer, irrespective of how capable the language model is.</p>
+<h3 id="establishing-a-relationship-with-the-source">Establishing a Relationship with the Source</h3>
+<p>I wanted the references in a response to serve a purpose beyond giving the appearance of a well-researched answer.</p>
+<p>Loomis retrieves relevant passages, checks them against saved source material, and supplies the resulting context to the model.</p>
+<p>Responses can include numbered citations accompanied by grouped excerpts and links to the evidence.</p>
+<p>This gives the user an opportunity to examine what the application retrieved and assess whether the model&#x27;s interpretation is justified.</p>
+<p>The architecture broadly separates three responsibilities:</p>
+<div class="table-wrap"><table><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th style="text-align:left">Layer</th><th style="text-align:left">Responsibility</th></tr></thead><tbody><tr><td style="text-align:left">Retrieval</td><td style="text-align:left">Identify material that may be relevant to the question.</td></tr><tr><td style="text-align:left">Source verification</td><td style="text-align:left">Establish that retrieved evidence corresponds to saved source material.</td></tr><tr><td style="text-align:left">Generation</td><td style="text-align:left">Interpret and synthesise the supplied information into a response.</td></tr></tbody></table></div>
+<p>The application establishes the provenance of the supplied evidence. The model remains responsible for interpreting it.</p>
+<p>The distinction is important because verifying that a passage exists doesn&#x27;t establish that every claim generated from it is correct.</p>
+<p>A citation can point to genuine material whilst the conclusion drawn from that material remains questionable.</p>
+<p>That is an evaluation problem that goes beyond retrieving the correct document.</p>
+<h3 id="what-happens-when-the-library-doesn-t-have-an-answer">What Happens When the Library Doesn&#x27;t Have an Answer?</h3>
+<p>Restricting an AI conversation exclusively to the knowledge repository introduces an interesting product trade-off.</p>
+<p>The user might ask a perfectly reasonable general question for which no relevant material exists in the library. The model may still be capable of providing a useful answer from its own knowledge.</p>
+<p>Should the application prevent it from doing so?</p>
+<p>Loomis accommodates general answers but distinguishes them from responses supported by verified library evidence.</p>
+<p>The intention is to retain the conversational usefulness of the language model without misleading the user into believing that every response has been grounded in their documents.</p>
+<p>An answer derived from the model&#x27;s general knowledge and an answer supported by retrieved evidence may look equally convincing on the screen.</p>
+<p>The application needs to make the distinction apparent.</p>
+<h2 id="beyond-text-introducing-multimodal-retrieval">Beyond Text: Introducing Multimodal Retrieval</h2>
+<h3 id="the-problem-with-a-text-only-knowledge-repository">The Problem with a Text-Only Knowledge Repository</h3>
+<p>A considerable amount of useful information in articles and research documents isn&#x27;t contained within paragraphs of text.</p>
+<p>Charts, diagrams, visualisations and illustrations may carry information that the surrounding prose describes only partially.</p>
+<p>A text-only ingestion pipeline can therefore produce an incomplete representation of the material that the user originally intended to save.</p>
+<p>This became the motivation for introducing image retrieval into Loomis.</p>
+<p>Supported images from web articles are preserved and made available to the retrieval pipeline. When relevant visual material is retrieved, it can be supplied to an answering model capable of interpreting images.</p>
+<h3 id="working-around-an-embedding-limitation">Working Around an Embedding Limitation</h3>
+<p>The tested LM Studio embedding route did not accept image inputs.</p>
+<p>This introduced a limitation in the original approach to local embeddings. The application could process text for semantic retrieval, but the same implementation couldn&#x27;t be extended directly to visual material.</p>
+<p>A separate local embedding service was introduced to support image retrieval.</p>
+<p>This resulted in a broader architecture in which the capabilities required for research weren&#x27;t necessarily provided by a single runtime.</p>
+<div class="table-wrap"><table><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th style="text-align:left">Activity</th><th style="text-align:left">Capability</th></tr></thead><tbody><tr><td style="text-align:left">Text retrieval</td><td style="text-align:left">Local text embeddings and semantic search.</td></tr><tr><td style="text-align:left">Image retrieval</td><td style="text-align:left">A separate local embedding service supporting visual material.</td></tr><tr><td style="text-align:left">Text synthesis</td><td style="text-align:left">A compatible language model hosted locally.</td></tr><tr><td style="text-align:left">Visual interpretation</td><td style="text-align:left">A vision-capable answering model.</td></tr></tbody></table></div>
+<p>The separation reinforced an observation that had surfaced repeatedly throughout development: the application needn&#x27;t rely on a single model or runtime to provide every aspect of the experience.</p>
+<p>Different components can be assigned responsibilities according to their respective capabilities.</p>
+<h3 id="the-current-limitations">The Current Limitations</h3>
+<p>Multimodal research in Loomis is still relatively constrained.</p>
+<p>The implemented workflow supports visual material from supported web articles. It does not yet comprehensively extract and interpret graphs embedded within imported PDF or Word documents.</p>
+<p>There is also a distinction between retrieving an image and interpreting it accurately.</p>
+<p>A vision-capable model might identify the subject of a chart but misinterpret its axes, overlook a legend, or draw a conclusion that isn&#x27;t supported by the underlying data.</p>
+<p>The introduction of multimodal retrieval expands the material available for research. It doesn&#x27;t, by itself, establish the accuracy of the conclusions drawn from it.</p>
+<p>A more structured evaluation of chart interpretation remains necessary.</p>
+<h2 id="conversation-as-a-research-artefact">Conversation as a Research Artefact</h2>
+<h3 id="retaining-the-journey-not-just-the-answer">Retaining the Journey, Not Just the Answer</h3>
+<p>One of the more interesting aspects of using an AI for research is the manner in which conversations evolve.</p>
+<p>A question often becomes the starting point for an exploration rather than an isolated request for information.</p>
+<p>The conversation itself begins to accumulate value. It contains the questions the user considered worth asking, the sources surfaced along the way, the comparisons made between different arguments, and the conclusions reached at various points.</p>
+<p>Losing that context means losing part of the research process.</p>
+<p>Loomis automatically saves conversations and allows the user to reopen them, continue exploring a subject, or export the conversation as readable Markdown.</p>
+<p>Conversation management was subsequently expanded to include renaming, tagging and deletion, with a confirmation step, a six-second Undo window and the ability to restore conversations from Trash.</p>
+<p>These are familiar product features, but their introduction reflects a shift in how I began to view the conversation.</p>
+<p>It wasn&#x27;t merely an interface for communicating with a language model. It had become an artefact worth retaining.</p>
+<h3 id="the-problem-with-remembering-evidence">The Problem with Remembering Evidence</h3>
+<p>Retaining a conversation introduces a less obvious problem.</p>
+<p>What happens when the user reopens a conversation that references a document that has since changed or been removed?</p>
+<p>The historical answer may still be present. The source material on which it relied may no longer be available in the same form.</p>
+<p>There is a distinction between remembering what was previously said and establishing that the information supporting it remains valid.</p>
+<p>Loomis implements scoped conversational memory alongside checks before historical source evidence is reused.</p>
+<p>The intention is to allow research to continue without indiscriminately treating previously retrieved information as current evidence.</p>
+<p>Conversation persistence, contextual continuity and evidential validity are related, but they are not interchangeable.</p>
+<h2 id="measuring-and-fixing-latency">Measuring and Fixing Latency</h2>
+<h3 id="where-does-the-time-go">Where Does the Time Go?</h3>
+<p>Response latency became a recurring consideration whilst using Loomis.</p>
+<p>There are several stages between submitting a question and seeing the first word of an answer:</p>
+<ol><li>Processing the request.</li><li>Retrieving relevant material.</li><li>Checking the evidence.</li><li>Preparing the context supplied to the model.</li><li>Ensuring the model is ready.</li><li>Model reasoning and generation.</li><li>Streaming the response to the interface.</li></ol>
+<p>From the user&#x27;s perspective, these stages are experienced as a single period of waiting.</p>
+<p>From an implementation perspective, they represent several quite different potential sources of latency.</p>
+<p>Without visibility into the individual stages, it becomes difficult to establish whether changes to prompts, retrieval, model settings or the application itself are likely to make a meaningful difference.</p>
+<p>Response timing was introduced to help distinguish these costs.</p>
+<h3 id="an-unexpected-source-of-memory-contention">An Unexpected Source of Memory Contention</h3>
+<p>One particularly interesting investigation concerned the length of time a reasoning-enabled question took to produce the first word of its response.</p>
+<p>The recorded baseline was approximately 82 seconds.</p>
+<p>It would have been reasonable to attribute much of this to the computational demands of the reasoning model, the amount of material supplied to it, or the retrieval architecture.</p>
+<p>Further investigation, however, identified an old test process consuming excessive memory.</p>
+<p>After terminating that process, the same question produced its first answer word in approximately 12–14 seconds.</p>
+<div class="table-wrap"><table><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th style="text-align:left">Test condition</th><th style="text-align:right">Time to first answer word</th></tr></thead><tbody><tr><td style="text-align:left">Before resolving memory contention</td><td style="text-align:right">~82s</td></tr><tr><td style="text-align:left">After resolving memory contention</td><td style="text-align:right">~12–14s</td></tr><tr><td style="text-align:left">Observed reduction</td><td style="text-align:right">~83–85%</td></tr></tbody></table></div>
+<p>The result was particularly instructive because the improvement didn&#x27;t come primarily from rewriting a prompt, reducing the retrieved evidence, or changing the language model.</p>
+<p>It came from addressing the environment in which the model was running.</p>
+<p>Limits were subsequently introduced to prevent future test runs from exhausting available memory.</p>
+<p>These figures reflect a specific recorded investigation rather than a comprehensive benchmark across different models, documents and research questions. They should be interpreted accordingly.</p>
+<h3 id="streaming-and-perceived-responsiveness">Streaming and Perceived Responsiveness</h3>
+<p>Streaming responses helps reduce the period during which the user sees no meaningful output.</p>
+<p>However, streaming alone doesn&#x27;t address all aspects of latency.</p>
+<p>A reasoning model may spend considerable time processing the supplied context before generating the first visible word. A cold model may need to be loaded. Memory contention may introduce additional delays.</p>
+<p>The combination of model readiness indicators, response timing, Thinking controls and streamed answers helps make those different behaviours more manageable.</p>
+<p>The product challenge is not simply to make the model respond faster.</p>
+<p>It is also to help the user understand what the application is doing when it hasn&#x27;t responded yet, and give them the means to intervene when appropriate.</p>
+<h3 id="learnings">Learnings</h3>
+<p>Local AI performance cannot be assessed in isolation from the device on which it runs.</p>
+<p>The model, retrieval services, application, development tools and other processes compete for finite computational resources.</p>
+<p>An architectural improvement in one component may produce little benefit if a bottleneck exists elsewhere.</p>
+<p>The investigation also reinforced the value of measuring the experience before attempting to optimise it. Without isolating the source of the delay, I could quite easily have spent time refining the retrieval pipeline or changing the model whilst overlooking the underlying memory contention.</p>
+<h2 id="revisiting-the-product-experience-from-ebrain-to-loomis">Revisiting the Product Experience: From eBrain to Loomis</h2>
+<h3 id="moving-beyond-the-three-panel-workspace">Moving Beyond the Three-Panel Workspace</h3>
+<p>The original three-panel interface was a fairly literal representation of the application&#x27;s architecture.</p>
+<p>Knowledge resided on one side, conversations occupied the centre, and sources appeared on the other.</p>
+<p>It made the principal components accessible, but continued use of the application prompted a reconsideration of how those components should relate to one another in the experience.</p>
+<p>Collecting knowledge, conducting research and examining a citation are distinct activities. They don&#x27;t necessarily require equal prominence at every point in the user&#x27;s journey.</p>
+<p>The application gradually moved towards a conversation-centred experience, with a dedicated Library view and contextual access to source material.</p>
+<p>Importing articles and documents was consolidated into a single interaction. Navigation and folder structures were simplified. Dialogs and controls were made more consistent, and scrolling behaviour was adjusted to keep the conversation composer accessible.</p>
+<p>The underlying capabilities remained, but their presentation changed.</p>
+<h3 id="making-citations-part-of-the-conversation">Making Citations Part of the Conversation</h3>
+<p>Source presentation received particular attention.</p>
+<p>A citation is useful when it allows the user to examine the relationship between a statement and its supporting material without unnecessarily interrupting the conversation.</p>
+<p>Loomis now opens contextual citation previews, with the source reader highlighting relevant passages where supported.</p>
+<p>The interface also distinguishes between the reference number assigned to a citation in an answer and the page number of the underlying document.</p>
+<p>They serve different purposes, although they can appear deceptively similar within a research interface.</p>
+<p>The former identifies a piece of evidence in the context of a generated response. The latter helps locate that material within the original document.</p>
+<p>These are relatively small interaction details, but they influence how readily the user can interrogate an answer rather than merely consume it.</p>
+<h3 id="introducing-loomis">Introducing Loomis</h3>
+<p>The application was eventually renamed from eBrain to Loomis.</p>
+<p>By this stage, its purpose had evolved beyond the original implementation of a personal knowledge library with a conversational interface.</p>
+<p>It had become an environment in which knowledge could be collected, prepared, retrieved, interpreted, examined and revisited.</p>
+<p>The transition preserved existing files, conversations and settings.</p>
+<p>The rename also coincided with a clearer articulation of the product: a research environment that connects personal knowledge with local intelligence.</p>
+<h2 id="what-controls-the-experience">What Controls the Experience?</h2>
+<p>A recurring question throughout the development of Uncork was where the application should trust the language model and where the surrounding system should assume responsibility.</p>
+<p>The same question surfaced whilst building Loomis, albeit in a different form.</p>
+<p>The language model is particularly useful for interpreting information, explaining concepts, synthesising arguments and exploring questions expressed in natural language.</p>
+<p>However, several responsibilities sit more appropriately with the application.</p>
+<div class="table-wrap"><table><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th style="text-align:left">Application-led</th><th style="text-align:left">Model-led</th></tr></thead><tbody><tr><td style="text-align:left">File management and ingestion</td><td style="text-align:left">Natural-language responses</td></tr><tr><td style="text-align:left">Maintaining searchable representations</td><td style="text-align:left">Interpretation of retrieved information</td></tr><tr><td style="text-align:left">Retrieval and source orchestration</td><td style="text-align:left">Synthesis across sources</td></tr><tr><td style="text-align:left">Checking the provenance of evidence</td><td style="text-align:left">Explanation and reasoning</td></tr><tr><td style="text-align:left">Conversation persistence</td><td style="text-align:left">Contextual follow-up responses</td></tr><tr><td style="text-align:left">Model lifecycle management</td><td style="text-align:left">Visual interpretation, where supported</td></tr><tr><td style="text-align:left">Presenting source references</td><td style="text-align:left">Articulating conclusions</td></tr></tbody></table></div>
+<p>There are areas in which the two interact closely. Nevertheless, the distinction provides a useful way of thinking about the architecture.</p>
+<p>The language model doesn&#x27;t need to own the knowledge repository, manage file integrity, or determine whether a document has been deleted.</p>
+<p>Those responsibilities can be handled by the surrounding system.</p>
+<p>The objective isn&#x27;t to diminish the role of the model. It is to create the conditions in which its capabilities can be used more effectively.</p>
+<h2 id="testing-validation-and-the-limits-of-the-current-evidence">Testing, Validation and the Limits of the Current Evidence</h2>
+<p>The latest recorded validation of Loomis comprises:</p>
+<ul><li>209 backend tests.</li><li>13 browser test suites.</li><li>A successful production build.</li></ul>
+<p>These results provide a degree of confidence in the implementation and the behaviours covered by those tests.</p>
+<p>They do not, however, establish that Loomis consistently retrieves the most relevant material, interprets every source accurately, or provides a fully supported answer across arbitrary research questions.</p>
+<p>There is a distinction between testing the application and evaluating the intelligence that the application facilitates.</p>
+<p>The former concerns whether the system performs its intended operations. The latter concerns the quality of the research outcomes it produces.</p>
+<h3 id="the-next-stage-of-evaluation">The Next Stage of Evaluation</h3>
+<p>A more comprehensive evaluation framework would need to examine several aspects of the experience.</p>
+<div class="table-wrap"><table><colgroup><col style="width:30%"><col style="width:70%"></colgroup><thead><tr><th style="text-align:left">Evaluation area</th><th style="text-align:left">What needs to be established</th></tr></thead><tbody><tr><td style="text-align:left">Retrieval precision</td><td style="text-align:left">Whether retrieved passages are genuinely relevant to the question.</td></tr><tr><td style="text-align:left">Retrieval recall</td><td style="text-align:left">Whether important supporting material is being overlooked.</td></tr><tr><td style="text-align:left">Citation accuracy</td><td style="text-align:left">Whether the referenced passage supports the associated claim.</td></tr><tr><td style="text-align:left">Source faithfulness</td><td style="text-align:left">Whether the model introduces information not supported by the supplied evidence.</td></tr><tr><td style="text-align:left">Multi-document synthesis</td><td style="text-align:left">Whether the model preserves distinctions and disagreements between sources.</td></tr><tr><td style="text-align:left">Multimodal accuracy</td><td style="text-align:left">Whether charts and images are being interpreted correctly.</td></tr><tr><td style="text-align:left">Conversational continuity</td><td style="text-align:left">Whether follow-up questions retain relevant context without introducing stale evidence.</td></tr><tr><td style="text-align:left">Performance</td><td style="text-align:left">How different models, library sizes and reasoning settings influence response latency.</td></tr><tr><td style="text-align:left">Knowledge integrity</td><td style="text-align:left">Whether changes to the underlying repository are consistently reflected in retrieval.</td></tr></tbody></table></div>
+<p>These are proposed areas of evaluation, not results from completed assessments.</p>
+<p>An interesting challenge in evaluating Loomis is the absence of a narrowly defined knowledge domain.</p>
+<p>Uncork operated within the comparatively constrained subject of wine. Loomis can contain material on any number of unrelated subjects, depending on what the user chooses to collect.</p>
+<p>That introduces considerably more variability into the questions, sources and expected answers.</p>
+<p>A meaningful evaluation will need to reflect that variability rather than rely exclusively on questions that are particularly well suited to the retrieval architecture.</p>
+<h2 id="observations-and-trade-offs">Observations and Trade-offs</h2>
+<h3 id="1-local-intelligence-introduces-different-dependencies">1. Local Intelligence Introduces Different Dependencies</h3>
+<p>Running a language model locally reduces dependency on a cloud AI inference service.</p>
+<p>It does not eliminate dependencies altogether.</p>
+<p>The experience becomes more sensitive to available memory, model size, model readiness, computational contention and the capabilities of the selected runtime.</p>
+<p>Local inference is therefore not simply an alternative deployment decision. It has implications for the product&#x27;s architecture and interaction design.</p>
+<h3 id="2-rag-doesn-t-make-an-answer-inherently-factual">2. RAG Doesn&#x27;t Make an Answer Inherently Factual</h3>
+<p>Retrieval gives the model access to material beyond its training knowledge.</p>
+<p>That material may be incomplete, inaccurate, contradictory, or only loosely related to the question.</p>
+<p>The model may also misinterpret otherwise accurate evidence.</p>
+<p>RAG creates an opportunity to improve grounding. It does not remove the need to evaluate the resulting answer.</p>
+<h3 id="3-provenance-and-truth-are-different-things">3. Provenance and Truth Are Different Things</h3>
+<p>Establishing that a statement originates from a particular document is useful.</p>
+<p>It does not establish that the document itself is correct.</p>
+<p>This distinction becomes particularly important when the user is free to introduce material from a broad range of sources with differing levels of authority and reliability.</p>
+<p>The application can help expose the provenance of information. The assessment of that information remains a more complex undertaking.</p>
+<h3 id="4-the-knowledge-pipeline-influences-the-intelligence">4. The Knowledge Pipeline Influences the Intelligence</h3>
+<p>Much of the work involved in building Loomis took place outside the language model.</p>
+<p>Extracting content, generating embeddings, maintaining search records, retrieving passages and checking the underlying evidence all influence what the model ultimately sees.</p>
+<p>A highly capable model operating on poorly retrieved material may produce a less useful answer than a more modest model supplied with appropriate context.</p>
+<p>This is one of the more interesting areas for further experimentation.</p>
+<h3 id="5-a-research-application-needs-to-account-for-change">5. A Research Application Needs to Account for Change</h3>
+<p>Documents change. Libraries expand. Models are replaced. Conversations are reopened. Earlier conclusions may need to be reconsidered.</p>
+<p>A personal research application cannot assume that its knowledge or context will remain static.</p>
+<p>The architecture needs to accommodate this evolution without compromising the user&#x27;s ability to examine what informed a particular response.</p>
+<h2 id="where-loomis-stands-today">Where Loomis Stands Today</h2>
+<p>Loomis has progressed from a product concept to a working desktop research application.</p>
+<p>The principal research journey is now functional:</p>
+<p>Collect material, prepare it for retrieval, ask questions, examine supporting evidence, retain the conversation and return to it when needed.</p>
+<p>There are, however, several areas that remain unfinished.</p>
+<p>A mobile experience would make it possible to interact with the knowledge repository beyond the desktop. Durable offline saving would help accommodate interruptions in connectivity. Import progress needs to become more informative, particularly as the size and complexity of the material being processed increases.</p>
+<p>Support for additional document formats would extend the scope of the repository, whilst graph extraction from imported documents would address an important limitation in the current multimodal implementation.</p>
+<p>Beyond these features, the more consequential work concerns evaluating the quality and reliability of the research experience.</p>
+<p>The application can retrieve evidence, supply it to a language model and present references to the user.</p>
+<p>How consistently it does this well, across different subjects, models and types of enquiry, remains to be established.</p>
+<h2 id="conclusion">Conclusion</h2>
+<p>I began this project wanting to explore whether locally hosted language models could help me make better use of the knowledge I accumulated.</p>
+<p>The development of Loomis gradually broadened that question.</p>
+<p>The challenge wasn&#x27;t simply to give a model access to a collection of documents. It was to establish a system in which knowledge could be introduced, preserved, made discoverable, interpreted and examined, whilst retaining a relationship with the material from which the answers emerged.</p>
+<p>Some of the more consequential decisions involved very little AI.</p>
+<p>Preparing documents before a question is asked. Releasing a previously loaded model. Cleaning up search records when a document is deleted. Preserving original material. Checking historical evidence. Terminating an old process that was consuming memory.</p>
+<p>These decisions shaped the usefulness of the intelligence as much as the intelligence itself.</p>
+<p>It is tempting, particularly when experimenting with increasingly capable language models, to regard the model as the product.</p>
+<p>Building Loomis has reinforced a somewhat different perspective.</p>
+<p>The model is an important component, but the quality of the experience is also determined by how knowledge reaches it, what the surrounding system chooses to control, and how readily the user can examine the result.</p>
+<p>There is still much to explore, particularly in the evaluation of multi-document synthesis, multimodal research and the performance of different locally hosted models.</p>
+<p>For now, Loomis provides a working foundation for that exploration.</p>
+<p>Ultimately, I don&#x27;t want Loomis to replace the process of reading, questioning or interpreting information. I want it to make that process more accessible.</p>
+<p>An AI that can answer a question is useful.</p>
+<p>An AI that helps me understand where the answer came from, examine the evidence and decide what to ask next is considerably more interesting.</p>
+            </article>
+          </section>
+        </main>
+        <footer class="site-footer">
+                <p>© 2026 Sheldon De Sousa</p>
+                <p style="color: #000; margin-top: 0.25rem;"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:4px;"><path d="M12 2l2.121 7.879L22 12l-7.879 2.121L12 22l-2.121-7.879L2 12l7.879-2.121z"/></svg>Lovingly built with AI</p>
+            </footer>
+    </div>
+
+    <script>
+        function toggleNav(btn) {
+            const sidebar = btn.closest('.site-header');
+            sidebar.classList.toggle('nav-open');
+            let backdrop = document.querySelector('.sidebar-backdrop');
+            if (sidebar.classList.contains('nav-open')) {
+                if (!backdrop) {
+                    backdrop = document.createElement('div');
+                    backdrop.className = 'sidebar-backdrop';
+                    document.body.appendChild(backdrop);
+                }
+                backdrop.style.display = 'block';
+                backdrop.onclick = function() {
+                    sidebar.classList.remove('nav-open');
+                    backdrop.style.display = 'none';
+                };
+            } else {
+                if (backdrop) backdrop.style.display = 'none';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.site-header nav a').forEach(function(link) {
+                link.addEventListener('click', function() {
+                    var s = link.closest('.site-header');
+                    if (s) s.classList.remove('nav-open');
+                    var backdrop = document.querySelector('.sidebar-backdrop');
+                    if (backdrop) backdrop.style.display = 'none';
+                });
+            });
+        });
+
+        // --- Sitewide search box: hand off to My Notes search ---
+        (function () {
+            const inputs = [document.getElementById('notes-search'), document.getElementById('notes-search-m')];
+            const clears = [document.getElementById('search-clear-btn'), document.getElementById('search-clear-btn-m')];
+            function sync(src) {
+                inputs.forEach(i => { i.value = src.value; });
+                clears.forEach(c => { c.style.display = src.value.length ? 'inline' : 'none'; });
+            }
+            inputs.forEach(i => {
+                i.addEventListener('input', function () { sync(this); });
+                i.addEventListener('keydown', function (e) { if (e.key === 'Enter') runSearch(); });
+            });
+            window.runSearch = function () {
+                const q = inputs[0].value.trim();
+                window.location.href = '../notes.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+            };
+            window.clearSearch = function () { inputs[0].value = ''; sync(inputs[0]); inputs[0].focus(); };
+        })();
+
+    </script>
+</body>
+</html>
