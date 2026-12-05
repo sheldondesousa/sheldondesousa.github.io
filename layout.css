@@ -68,6 +68,10 @@ body { padding-top: 0; }
     min-width: 0;
 }
 .brand[role="button"] { cursor: pointer; }
+/* Hover feedback matches the top navigation menu: black underline under the name */
+.brand[role="button"] h1 { display: inline-block; border-bottom: 2px solid transparent; transition: border-color 0.2s; }
+.brand[role="button"]:hover h1, .brand[role="button"]:focus-visible h1 { border-bottom-color: #000; }
+.brand[role="button"]:focus-visible { outline: none; }
 .brand .profile-image {
     width: 64px;
     height: 64px;
