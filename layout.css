@@ -67,6 +67,7 @@ body { padding-top: 0; }
     gap: 1rem;
     min-width: 0;
 }
+a.brand { color: inherit; text-decoration: none; cursor: pointer; }
 .brand .profile-image {
     width: 64px;
     height: 64px;
