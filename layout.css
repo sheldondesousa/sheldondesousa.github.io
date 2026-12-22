@@ -316,3 +316,8 @@ div.paper-cards#notes { display: grid; flex-direction: initial; }
 .paper-card .read-more::after { content: ''; position: absolute; inset: 0; border-radius: 10px; }
 .paper-card:hover .read-more { opacity: 0.65; }
 .paper-card .read-more:focus-visible::after { outline: 2px solid #000; outline-offset: 2px; }
+
+/* Card footer: Read link left, status tag right */
+.paper-card .card-footer { display: flex; align-items: center; justify-content: space-between; margin-top: 0.75rem; }
+.paper-card .card-footer .read-more { margin-top: 0; }
+.paper-card .card-footer .status-tag { margin: 0; align-self: center; }
