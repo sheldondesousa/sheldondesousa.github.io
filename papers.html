@@ -690,6 +690,7 @@
                         <li class="nav-tree">
                             <a href="papers.html" class="tree-link tree-root active">Papers</a>
                             <ul class="tree">
+                                <li><a href="papers/hush.html" class="tree-link">Hush</a></li>
                                 <li><a href="papers/loomis.html" class="tree-link">Loomis</a></li>
                                 <li><a href="papers/uncork.html" class="tree-link">Uncork</a></li>
                                 <li><a href="papers/ai-coding-llms-mcp.html" class="tree-link">AI-Coding, LLMs &amp; MCP</a></li>
@@ -710,6 +711,12 @@
                 <p>Long-form case studies on building with AI.</p>
             </div>
             <div class="paper-cards">
+                <div class="paper-card">
+                    <h3>Building a Bounded AI Chat for a Breathing App</h3>
+                    <p>A Case Study on Hush: Deciding When an On-Device Model Should Answer, and When It Should Not</p>
+                    <p class="paper-date">January 1, 2027</p>
+                    <a class="read-more" href="papers/hush.html">Read &rarr;</a>
+                </div>
                 <div class="paper-card">
                     <h3>Building Loomis: A Personal Research Environment with Local AI and Traceable Knowledge</h3>
                     <p>A Case Study on Loomis: A Grounded, Multimodal Research Application. From Knowledge Collection to Evidence-Led Intelligence</p>
@@ -790,7 +797,7 @@
 
         // Legacy links like papers.html#uncork now live at their own URLs
         (function () {
-            var map = { 'loomis': 'loomis', 'uncork': 'uncork', 'ai-coding-llms-mcp': 'ai-coding-llms-mcp', 'mcp-tooling': 'ai-coding-llms-mcp' };
+            var map = { 'hush': 'hush', 'loomis': 'loomis', 'uncork': 'uncork', 'ai-coding-llms-mcp': 'ai-coding-llms-mcp', 'mcp-tooling': 'ai-coding-llms-mcp' };
             var h = location.hash.slice(1);
             if (map[h]) location.replace('papers/' + map[h] + '.html');
         })();

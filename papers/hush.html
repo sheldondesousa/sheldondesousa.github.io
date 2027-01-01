@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <!-- Google tag (gtag.js) -->
+    <script async src="https://www.googletagmanager.com/gtag/js?id=G-LCEERXTRF4"></script>
+    <script>
+      window.dataLayer = window.dataLayer || [];
+      function gtag(){dataLayer.push(arguments);}
+      gtag('js', new Date());
+      gtag('config', 'G-LCEERXTRF4');
+    </script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Building a Bounded AI Chat for a Breathing App - Sheldon De Sousa</title>
+    <meta name="description" content="A Case Study on Hush: Deciding When an On-Device Model Should Answer, and When It Should Not">
+    <link rel="canonical" href="https://sheldondesousa.com/papers/hush.html">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Sheldon De Sousa">
+    <meta property="og:title" content="Building a Bounded AI Chat for a Breathing App">
+    <meta property="og:description" content="A Case Study on Hush: Deciding When an On-Device Model Should Answer, and When It Should Not">
+    <meta property="og:url" content="https://sheldondesousa.com/papers/hush.html">
+    <meta name="twitter:card" content="summary">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Libre Caslon Text', 'Georgia', serif;
+            line-height: 1.8;
+            color: #000;
+            background: #FCFCFB;
+        }
+
+        /* Layout */
+        .container {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            min-height: 100vh;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            background: #FAFAF8;
+            color: #000;
+            padding: 3rem 1.5rem;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            border-right: 1px solid #E2E2E1;
+        }
+
+        .sidebar h1 {
+            font-size: 1.5rem;
+            font-weight: 400;
+            margin: 0;
+            letter-spacing: -0.5px;
+            line-height: 1.3;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        .profile-image {
+            width: 72px;
+            height: 72px;
+            border-radius: 50%;
+            object-fit: cover;
+            object-position: center 30%;
+            border: 1px solid #000;
+            flex-shrink: 0;
+        }
+
+        .sidebar .tagline {
+            font-size: 0.95rem;
+            opacity: 0.8;
+            line-height: 1.6;
+            margin-bottom: 0.25rem;
+            font-family: 'Libre Caslon Text', Georgia, serif;
+            font-weight: 400;
+            letter-spacing: 0.01em;
+        }
+
+        .sidebar .social-links {
+            font-size: 0.85rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+            opacity: 0.85;
+        }
+
+        .sidebar nav ul {
+            list-style: none;
+        }
+
+        .sidebar nav li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar nav a {
+            color: #000;
+            text-decoration: none;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            transition: opacity 0.3s;
+            display: inline-block;
+            border-bottom: 1px solid transparent;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .sidebar nav a:hover {
+            border-bottom-color: #000;
+        }
+
+        .sidebar nav a.active {
+            font-weight: 700;
+        }
+
+        .sidebar footer {
+            font-size: 0.75rem;
+            color: rgba(0,0,0,0.5);
+            margin-top: auto;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 4rem;
+            max-width: 700px;
+            overflow-y: auto;
+        }
+
+        /* Header intro */
+        .intro-header {
+            margin-bottom: 4rem;
+            padding-bottom: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid #000;
+            border-bottom: 1px solid #000;
+        }
+
+        .intro-header h2 {
+            font-size: 2.75rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            line-height: 1.3;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .intro-header p {
+            font-size: 1rem;
+            opacity: 0.8;
+            line-height: 1.6;
+        }
+
+        .intro-header p.paper-date { font-size: 14px; color: #747474; opacity: 1; margin: 0.75rem 0 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+
+        /* Section headers */
+        .section-title {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 2rem;
+            margin-top: 3rem;
+            opacity: 0.5;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        /* Writing - Newsletter style */
+        .note {
+            margin-bottom: 3rem;
+            padding-bottom: 3rem;
+            border-bottom: 1px solid #eee;
+        }
+
+        .note:last-child {
+            border: none;
+        }
+
+        .note h3 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            line-height: 1.3;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .note .meta {
+            font-size: 14px;
+            color: #747474;
+            margin-bottom: 1.25rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .note p {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 1rem;
+        }
+
+        .note-preview {
+            max-height: 200px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .note-preview.expanded {
+            max-height: none;
+        }
+
+        .note-preview:not(.expanded)::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 80px;
+            background: linear-gradient(to bottom, transparent, #FCFCFB);
+        }
+
+        .expand-toggle {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #000;
+            text-decoration: none;
+            font-size: 0.9rem;
+            border: none;
+            padding: 0.5rem 0;
+            margin-top: 1rem;
+            transition: opacity 0.3s;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            cursor: pointer;
+            background: #FCFCFB;
+        }
+
+        .expand-toggle:hover {
+            opacity: 0.6;
+        }
+
+        .chevron {
+            transition: transform 0.3s;
+            font-size: 0.75rem;
+        }
+
+        .expand-toggle.expanded .chevron {
+            transform: rotate(180deg);
+        }
+
+        /* Work section - more compact */
+        .work-list {
+            margin-bottom: 4rem;
+        }
+
+        .work-item {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #f0f0f0;
+        }
+
+        .work-item:last-child {
+            border: none;
+        }
+
+        .work-item h4 {
+            font-size: 1.125rem;
+            margin-bottom: 0.25rem;
+            font-weight: 600;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .work-category {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            opacity: 0.5;
+            margin-bottom: 0.75rem;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+        }
+
+        .work-item p {
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        /* About section */
+        .about-content p {
+            font-size: 16px;
+            line-height: 1.8;
+            margin-bottom: 1.25rem;
+        }
+
+        /* Hamburger */
+        .hamburger {
+            display: none;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+            flex-direction: column;
+            gap: 5px;
+            flex-shrink: 0;
+            margin-left: auto;
+            align-self: center;
+        }
+        .hamburger span {
+            display: block;
+            width: 22px;
+            height: 2px;
+            background: #000;
+            transition: transform 0.3s, opacity 0.3s;
+        }
+        .sidebar.nav-open .hamburger span:nth-child(1) {
+            transform: translateY(7px) rotate(45deg);
+        }
+        .sidebar.nav-open .hamburger span:nth-child(2) {
+            opacity: 0;
+        }
+        .sidebar.nav-open .hamburger span:nth-child(3) {
+            transform: translateY(-7px) rotate(-45deg);
+        }
+
+        .sidebar-header {
+            display: flex;
+            align-items: center;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                position: relative;
+                height: auto;
+                padding: 2rem;
+            }
+
+            .main-content {
+                padding: 2rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding-top: 64px;
+            }
+            .sidebar {
+                position: fixed;
+                top: 0;
+                left: 0;
+                right: 0;
+                padding: 0;
+                height: auto;
+                border-right: none;
+                border-bottom: none;
+                box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+                z-index: 100;
+                background: #FAFAF8;
+            }
+            .sidebar-header {
+                padding: 0.85rem 1.25rem;
+            }
+            .sidebar-header .profile-section {
+                margin-bottom: 0;
+                flex: 1;
+            }
+            .sidebar-header .profile-image {
+                width: 36px;
+                height: 36px;
+            }
+            .sidebar-header h1 {
+                font-size: 28px;
+            }
+            .sidebar-header h1 br {
+                display: none;
+            }
+            .hamburger {
+                display: flex;
+            }
+            .sidebar-backdrop {
+                display: none;
+                position: fixed;
+                inset: 0;
+                background: rgba(0,0,0,0.25);
+                z-index: 99;
+            }
+            .sidebar-collapsible {
+                position: fixed;
+                top: 0;
+                right: 0;
+                bottom: 0;
+                width: 80%;
+                max-width: 340px;
+                background: #FAFAF8;
+                border-left: 1px solid #000;
+                padding: 2rem 1.5rem 5rem;
+                transform: translateX(110%);
+                transition: transform 0.35s ease;
+                z-index: 100;
+                overflow-y: auto;
+                display: block;
+            }
+            .sidebar.nav-open .sidebar-collapsible {
+                transform: translateX(0);
+            }
+            .sidebar footer {
+                display: none;
+            }
+            .sidebar.nav-open footer {
+                display: block;
+                position: fixed;
+                bottom: 0;
+                right: 0;
+                width: 80%;
+                max-width: 340px;
+                background: #FAFAF8;
+                padding: 1rem 1.5rem;
+                border-top: 1px solid #eee;
+                border-left: 1px solid #000;
+                z-index: 100;
+                margin-top: 0;
+                font-size: 14px;
+            }
+            .main-content {
+                padding: 1.5rem;
+            }
+            .intro-header h2 {
+                font-size: 32px;
+            }
+            .sidebar .tagline {
+                font-size: 20px;
+            }
+            .sidebar .social-links {
+                font-size: 18px;
+            }
+            .sidebar nav a {
+                font-size: 20px;
+            }
+            .intro-header p {
+                font-size: 18px;
+            }
+            .section-title {
+                font-size: 14px;
+            }
+            .meta {
+                font-size: 14px;
+            }
+            .note p {
+                font-size: 18px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .main-content {
+                padding: 1.25rem;
+            }
+            .intro-header h2 {
+                font-size: 28px;
+            }
+            .note h3 {
+                font-size: 24px;
+            }
+            .note p {
+                font-size: 18px;
+            }
+            .meta {
+                font-size: 14px;
+            }
+            .sidebar .tagline {
+                font-size: 20px;
+            }
+        }
+        /* Papers tree menu */
+        .sidebar nav li.nav-tree > a { display: inline-block; }
+        .sidebar nav ul.tree { margin: 0.55rem 0 0.2rem 0.4rem; padding-left: 1.1rem; }
+        .sidebar nav ul.tree li { position: relative; margin: 0.45rem 0; }
+        .sidebar nav ul.tree li::before { content: ""; position: absolute; left: -1.1rem; top: 0.72em; width: 0.8rem; border-top: 1px solid #000; }
+        .sidebar nav ul.tree li::after { content: ""; position: absolute; left: -1.1rem; top: -0.45rem; height: calc(0.45rem + 0.72em); border-left: 1px solid #000; }
+        .sidebar nav ul.tree a { font-size: 0.78rem; letter-spacing: 1.2px; }
+        .sidebar nav ul.tree a.current { font-weight: 700; border-bottom-color: #000; }
+        /* Papers overview cards */
+        .paper-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 2rem; }
+        .paper-card { border: 1px solid #2B2320; border-radius: 10px; padding: 1.5rem; background: #FAFAF8; display: flex; flex-direction: column; }
+        .paper-card h3 { font-family: 'Playfair Display', Georgia, serif; font-size: 1.35rem; line-height: 1.3; margin-bottom: 0.6rem; }
+        .paper-card p { font-size: 0.95rem; line-height: 1.6; margin-bottom: 0.75rem; }
+        .paper-card .paper-date { font-size: 14px; color: #747474; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; margin-top: auto; }
+        .paper-card .read-more { margin-top: 0.75rem; color: #000; font-weight: 700; text-decoration: none; border-bottom: 1px solid #000; align-self: flex-start; }
+        .paper-card .read-more:hover { opacity: 0.65; }
+        .paper-view[hidden] { display: none; }
+        .wip-tag { text-transform: none; letter-spacing: 0; font-weight: 400; font-style: italic; opacity: 0.7; white-space: nowrap; }
+        .sidebar nav ul.tree .wip-tag { font-size: 0.72rem; }
+        .intro-header h2 .wip-tag { font-size: 0.4em; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; vertical-align: middle; }
+
+        /* MCP paper charts */
+        .paper figure.mcp-chart { margin: 2rem 0; --cds-text-primary: #000; --cds-text-secondary: #6E645A; --cds-chart-categorical-1: #7A2331; --cds-chart-categorical-2: #4F7C8A; --cds-chart-categorical-3: #B07D2B; --cds-chart-muted: #CFC8BF; --cds-chart-axis: #9A8F82; --cds-chart-status-good: #5E8C61; --cds-bg: #FCFCFB; }
+        .paper figure.mcp-chart svg { display: block; width: 100%; height: auto; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; border: 1px solid #2B2320; border-radius: 6px; background: #FCFCFB; margin: 0 0 12px; }
+        @media (max-width: 768px) { .paper figure.mcp-chart { overflow-x: auto; } .paper figure.mcp-chart svg { min-width: 640px; } }
+        /* Sprint capacity charts (sc-): drawn at runtime from one SPRINT data object */
+        .paper figure.sc-fig { margin: 2rem 0; }
+        .sc-fig {
+            --sc-maroon: #7A2331; --sc-maroon-tint: #DDBFC3; --sc-grey: #CFC8BF; --sc-teal: #2F6F73; --sc-teal-tint: #AFCFD1;
+            --sc-amber: #C98A1B; --sc-amber-text: #8A5A00; --sc-slate: #7A7268; --sc-fg: #000; --sc-muted: #6E645A;
+            --sc-line: #E2DDD4; --sc-panel: #FCFCFB; --sc-on-dark: #FFFFFF; --sc-on-amber: #1D1A17;
+        }
+        .sc-box { border: 1px solid #2B2320; border-radius: 6px; background: var(--sc-panel); padding: 14px 12px 12px; display: flex; flex-direction: column; gap: 10px; min-width: 0; margin: 0 0 12px; }
+        .sc-title { font: 600 15px/1.3 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--sc-fg); }
+        .sc-plot { min-width: 0; width: 100%; }
+        .sc-plot svg { display: block; max-width: 100%; overflow: visible; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; }
+        .sc-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font: 12px/1.4 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--sc-muted); }
+        .sc-legend span { display: inline-flex; align-items: center; gap: 6px; }
+        .sc-sw { width: 11px; height: 11px; border-radius: 2px; display: inline-block; flex: none; }
+        .sc-bg-maroon { background: var(--sc-maroon); } .sc-bg-tint { background: var(--sc-maroon-tint); } .sc-bg-grey { background: var(--sc-grey); }
+        .sc-bg-teal { background: var(--sc-teal); } .sc-bg-tealtint { background: var(--sc-teal-tint); } .sc-bg-amber { background: var(--sc-amber); }
+        .sc-note { font: 12px/1.5 -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--sc-muted); }
+        .sc-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+        .sc-tabs button { font: 500 13px -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; color: var(--sc-fg); background: transparent; border: 1px solid var(--sc-line); border-radius: 6px; padding: 6px 12px; cursor: pointer; }
+        .sc-tabs button[aria-pressed="true"] { background: var(--sc-fg); color: var(--sc-panel); border-color: var(--sc-fg); }
+        .sc-tabs button:focus-visible { outline: 2px solid var(--sc-teal); outline-offset: 2px; }
+        .sc-tbl { overflow-x: auto; }
+        .paper table.sc-table { min-width: 440px; font-size: 13px; font-variant-numeric: tabular-nums; margin: 0; }
+        .sc-table th, .sc-table td { white-space: nowrap; }
+        .sc-table th:not(:first-child), .sc-table td:not(:first-child) { text-align: right; }
+        .sc-table .sc-pos { color: var(--sc-teal); font-weight: 600; }
+        .sc-table .sc-warn { color: var(--sc-amber-text); font-weight: 600; }
+        .sc-tx { font-size: 11px; fill: var(--sc-muted); }
+        .sc-tb { font-weight: 600; fill: var(--sc-fg); }
+        .sc-tv { font-weight: 600; fill: var(--sc-fg); }
+        .sc-tt { font-weight: 600; fill: var(--sc-teal); }
+        .sc-ta { font-weight: 600; fill: var(--sc-amber-text); }
+        .sc-gl { stroke: var(--sc-line); stroke-width: 1; }
+        .sc-zero { stroke: var(--sc-muted); stroke-width: 1; }
+        .sc-dash { stroke-dasharray: 3 3; }
+        .sc-br { stroke: var(--sc-muted); stroke-width: 1; fill: none; }
+        .sc-capl { stroke: var(--sc-fg); stroke-width: 1.3; stroke-dasharray: 5 3; }
+        .sc-tgt { stroke: var(--sc-teal); stroke-width: 1.5; stroke-dasharray: 5 3; }
+        .sc-seg { stroke: var(--sc-panel); stroke-width: 1.5; }
+        .sc-f-maroon { fill: var(--sc-maroon); } .sc-f-tint { fill: var(--sc-maroon-tint); } .sc-f-grey { fill: var(--sc-grey); }
+        .sc-f-teal { fill: var(--sc-teal); } .sc-f-tealtint { fill: var(--sc-teal-tint); } .sc-f-amber { fill: var(--sc-amber); } .sc-f-slate { fill: var(--sc-slate); }
+        .sc-on-l { fill: var(--sc-fg); } .sc-on-d { fill: var(--sc-on-dark); } .sc-on-a { fill: var(--sc-on-amber); }
+        @media (prefers-reduced-motion: no-preference) { .sc-tabs button { transition: background .15s, color .15s; } }
+
+        /* Paper */
+        .paper h2 { font-size: 1.5rem; font-weight: 600; line-height: 1.3; margin: 2rem 0 1rem; padding-top: 48px; border-top: 1px solid rgba(43,35,32,.1); font-family: 'Playfair Display', serif; }
+        .paper h2:first-child { border-top: 0; margin-top: 0; padding-top: 0; }
+        .paper h3 { font-size: 1.15rem; font-weight: 600; margin: 2rem 0 .5rem; color: #7A2331; font-family: 'Playfair Display', serif; }
+        .paper h4 { font-size: 1rem; font-weight: 600; margin: 2.5rem 0 .5rem; color: #000; font-family: 'Playfair Display', serif; }
+        .paper p, .paper li { font-size: 16px; line-height: 1.8; margin: 0 0 1.2rem; }
+        .paper ul, .paper ol { padding-left: 1.4rem; margin-bottom: 1.2rem; }
+        .paper ul.tight-list li { margin-bottom: 0; }
+        .paper a { color: #7A2331; }
+        .paper figure { margin: 2rem 0; }
+        .paper figure img { display: block; width: 100%; height: auto; margin: 0 0 12px; border: 1px solid #2B2320; border-radius: 6px; }
+        .paper .img-group { border: 1px solid #2B2320; border-radius: 6px; overflow: hidden; margin: 0 0 12px; }
+        .paper .img-group img { border: 0; border-radius: 0; margin: 0; }
+        .paper figcaption { color: #9A8F82; font-size: .85rem; text-align: center; }
+        .paper p.callout, .paper div.callout { background: rgba(154,143,130,.16); border-left: 4px solid #74716C; border-radius: 0 10px 10px 0; padding: 14px 18px; font-size: 15px; line-height: 1.7; }
+        .paper div.callout { margin: 0 0 1.2rem; }
+        .paper p.tldr-title { margin: 2rem 0 1rem; padding-top: 48px; border-top: 1px solid rgba(43,35,32,.1); font-weight: 700; }
+        .paper .table-wrap.tldr-wrap { margin: 0 0 1.5rem; overflow: hidden; background: rgba(154,143,130,.16); border-radius: 10px; }
+        .paper table.tldr-table { table-layout: fixed; }
+        .paper h2[id="1-introduction"] { border-top: 2px solid #2B2320; }
+        .paper table.spec-table tbody tr:last-child td { border-bottom: 0; }
+        .paper .table-wrap.no-end-rule tbody tr:last-child td { border-bottom: 0; }
+        .paper table.spec-table td:first-child { color: #6E645A; font-weight: 600; }
+        .paper table.tldr-table .tldr-note { display: block; margin-top: .75em; font-size: calc(1em - 2px); font-style: normal; font-weight: 700; }
+        .paper table.tldr-table .tldr-note::before { content: "\2022"; font-size: .75em; margin-right: .5em; vertical-align: .1em; }
+        .paper table.tldr-table th { color: #7A2331; }
+        .paper table.tldr-table th, .paper table.tldr-table td { padding-top: 1.1em; padding-bottom: 1.1em; }
+        .paper table.tldr-table tbody tr:last-child td { border-bottom: 0; }
+        .paper table.tldr-table td, .paper table.tldr-table th { white-space: normal; overflow-wrap: anywhere; }
+        @media (max-width: 768px) { .paper table.tldr-table col:first-child { width: 34% !important; } .paper table.tldr-table col:last-child { width: 66% !important; } }
+        .paper div.callout ul { margin: 0; padding-left: 1.2rem; }
+        .paper div.callout li { font-size: inherit; line-height: inherit; margin: 0 0 .4rem; }
+        .paper div.callout li:last-child { margin-bottom: 0; }
+        .paper td p, .paper th p { font-size: inherit; line-height: inherit; margin: 0; }
+        .paper td p + p { margin-top: .6em; }
+        .paper td li, .paper th li { font-size: inherit; line-height: inherit; margin: 0 0 .4rem; }
+        .paper td li:last-child, .paper th li:last-child { margin-bottom: 0; }
+        .paper td ul, .paper td ol { margin: 0; }
+        .paper .table-wrap { overflow-x: auto; margin: 2rem 0; }
+        .paper table { border-collapse: collapse; width: 100%; font-size: 14px; line-height: 1.45; }
+        .paper th, .paper td { padding: .55em .7em; text-align: left; vertical-align: top; border-bottom: 1px solid rgba(43,35,32,.1); }
+        .paper td[colspan] { padding-top: 1.6em; }
+        .paper table.results-table { table-layout: fixed; }
+        @media (min-width: 769px) { .paper table.results-table td:not(:first-child) { white-space: nowrap; } }
+        .paper th { color: #6E645A; font-weight: 600; border-bottom: 1px solid #2B2320; }
+        .paper h4 + .table-wrap { margin-top: .75rem; }
+        .paper p.table-key { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; margin: -1.5rem 0 2rem; font-size: 14px; line-height: 1.5; }
+        .paper p.table-lead { margin-bottom: 0; }
+        .paper p.table-lead + .table-wrap { margin-top: .75rem; }
+        .paper .blur-overlay { position: relative; filter: blur(6px); opacity: .85; user-select: none; pointer-events: none; }
+
+        /* Search box */
+        .search-row { display: flex; align-items: center; gap: 0.3rem; }
+        .search-input-wrap { display: flex; align-items: center; border: 1px solid #ccc; border-radius: 3px; overflow: hidden; flex: 1; }
+        .search-input-wrap input { flex: 1; border: none; outline: none; padding: 0.56rem 0.4rem; font-size: 0.75rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: transparent; min-width: 0; }
+        .search-clear { background: none; border: none; cursor: pointer; padding: 0 0.35rem; font-size: 0.75rem; color: #999; line-height: 1; display: none; }
+        .search-clear:hover { color: #000; }
+        .search-go { background: #000; color: #fff; border: none; padding: 0.56rem 0.55rem; font-size: 0.75rem; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; letter-spacing: 0.5px; cursor: pointer; border-radius: 3px; white-space: nowrap; }
+        .search-go:hover { opacity: 0.75; }
+
+        /* Separator between search and menu items (matches the rule under page titles) */
+        .sidebar nav li.nav-separator {
+            border-top: 1px solid #000;
+            margin: 0.9rem 0 0.9rem;
+            height: 0;
+        }
+
+        /* Mobile: keep search visible in the fixed top bar */
+        .mobile-search { display: none; }
+        @media (max-width: 768px) {
+            body { padding-top: 116px; }
+            .mobile-search { display: block; padding: 0 1.25rem 0.75rem; }
+            .sidebar nav li.nav-search, .sidebar nav li.nav-separator { display: none; }
+        }
+    
+
+        /* Body text: 16px desktop, 18px phone */
+        @media (max-width: 768px) {
+            .note p, .note li, .note ul li, .about-content p, .work-item p,
+            .paper p, .paper li, .article-content p, .article-content > ul > li {
+                font-size: 18px;
+            }
+            .paper table {
+                font-size: 16px;
+            }
+                    font-size: 16px;
+            }
+            .paper p.callout, .paper div.callout {
+                font-size: 16px;
+            }
+        }
+    </style>
+    <link rel="stylesheet" href="../layout.css">
+</head>
+<body>
+    <div class="container">
+        <!-- Sidebar -->
+        <header class="site-header">
+            <div class="header-top">
+                <div class="brand" role="button" tabindex="0" aria-label="Sheldon De Sousa, go to home page" onclick="window.location.href='../index.html'" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='../index.html'}">
+                    <img src="../Images/profile.webp?v=6" alt="Sheldon De Sousa" class="profile-image">
+                    <div class="brand-text">
+                        <h1>Sheldon De Sousa</h1>
+                        <p class="tagline tagline-desktop">Product Manager | AI Optimist</p>
+                    </div>
+                </div>
+                <div class="header-search">
+                    <div class="search-row">
+                                <div class="search-input-wrap">
+                                    <input type="text" id="notes-search" placeholder="Search notes…" autocomplete="off">
+                                    <button class="search-clear" id="search-clear-btn" aria-label="Clear search" onclick="clearSearch()">&#x2715;</button>
+                                </div>
+                                <button class="search-go" onclick="runSearch()">Go</button>
+                            </div>
+                </div>
+                <button class="hamburger" aria-label="Toggle navigation" onclick="toggleNav(this)">
+                    <span></span><span></span><span></span>
+                </button>
+            </div>
+            <div class="mobile-search">
+                            <div class="search-row">
+                                <div class="search-input-wrap">
+                                    <input type="text" id="notes-search-m" placeholder="Search notes…" autocomplete="off">
+                                    <button class="search-clear" id="search-clear-btn-m" aria-label="Clear search" onclick="clearSearch()">&#x2715;</button>
+                                </div>
+                                <button class="search-go" onclick="runSearch()">Go</button>
+                            </div>
+                </div>
+            <div class="menu">
+                <p class="tagline tagline-menu">Product Manager | AI Optimist</p>
+                <nav>
+                    <ul>
+                        <li><a href="../index.html">About me</a></li>
+                        <li><a href="../notes.html">My Notes</a></li>
+                        <li><a href="../working-with-ai.html">Working with AI</a></li>
+                        <li><a href="../social-experiments.html">Social Experiments</a></li>
+                        <li><a href="../personal-projects.html">Vibe-Coding</a></li>
+                        <li class="nav-tree">
+                            <a href="../papers.html" class="tree-link tree-root active">Papers</a>
+                            <ul class="tree">
+                                <li><a href="hush.html" class="tree-link current">Hush</a></li>
+                                <li><a href="loomis.html" class="tree-link">Loomis</a></li>
+                                <li><a href="uncork.html" class="tree-link">Uncork</a></li>
+                                <li><a href="ai-coding-llms-mcp.html" class="tree-link">AI-Coding, LLMs &amp; MCP</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </nav>
+                <p class="social-links"><span class="connect-label">Let's connect: </span><a href="https://www.linkedin.com/in/sheldondesousa" target="_blank" rel="noopener noreferrer" title="LinkedIn"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="#0A66C2" style="vertical-align:middle;"><path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z"/></svg></a></p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <!-- Main Content -->
+        <main class="main-content">
+          <section class="paper-view" id="view-hush" data-title="Building a Bounded AI Chat for a Breathing App">
+
+            <div class="intro-header">
+                <h2>Building a Bounded AI Chat for a Breathing App</h2>
+                <p>A Case Study on Hush: Deciding When an On-Device Model Should Answer, and When It Should Not</p>
+                <p class="paper-date">January 1, 2027</p>
+            </div>
+
+            <article class="paper">
+<p class="tldr-title">TL;DR</p>
+<div class="table-wrap tldr-wrap"><table class="tldr-table"><colgroup><col style="width:26%"><col style="width:74%"></colgroup><thead><tr><th style="text-align:left">Focus</th><th style="text-align:left">What I did</th></tr></thead><tbody><tr><td style="text-align:left">AI Product Strategy &amp; Architecture</td><td style="text-align:left">Added a text and voice chat to Hush, a breathing app, with Gemma 4 E2B writing answers on the phone.</td></tr><tr><td style="text-align:left">Grounding</td><td style="text-align:left">The app picks the exercise information for each question and asks the model to answer only from it.</td></tr><tr><td style="text-align:left">Safety &amp; Guardrails</td><td style="text-align:left">Moved declines into the app. Medical advice and health warnings get prewritten text.</td></tr><tr><td style="text-align:left">Evaluation</td><td style="text-align:left">Hand-graded a 125-question suite twice (92% and 94%), then retested guardrails and medical questions.</td></tr><tr><td style="text-align:left"><strong>Observations</strong></td><td style="text-align:left">A small model can explain a breathing exercise. It cannot be the only thing standing between a user and a health question. The current build has no overall score.</td></tr></tbody></table></div>
+<h2 id="1-introduction">Introduction</h2>
+<p>Ask a breathing app how to do an exercise and the stakes are low. Tell it your chest hurts and they are not. One text box receives both.</p>
+<p>This paper covers how I built an AI chat for that box, what it gets right and where it still falls short.</p>
+<h3 id="executive-summary">Executive Summary</h3>
+<p>Hush is an Android app for short guided breathing and mindfulness practices, built with React Native, Expo and TypeScript. The new AI chat answers questions about the breathing exercises. The model downloads once (2.58 GB, no account) and typed chat then works offline.</p>
+<h3 id="what-the-app-does">What the App Does</h3>
+<ul><li><strong>Practise:</strong> eight guided breathing exercises with timed animations, and eight mindfulness practices.</li><li><strong>Recommend:</strong> suggests a breathing exercise or meditation.</li><li><strong>Explain:</strong> summary, rhythm, tips, preparation, when to use each exercise and precautions.</li><li><strong>Personalise:</strong> exercise timings and light, dark and minimalist themes.</li><li><strong>Track:</strong> session and mindful-minute counts, stored on the phone.</li><li><strong>Chat:</strong> typed or spoken questions, with starter prompts. Spoken words appear in the text box to check before sending. Answers to them are read aloud.</li></ul>
+<h3 id="what-controls-the-experience">What Controls the Experience</h3>
+<p>One question shaped the design: when should the model write the reply, and when should the app? The model is good at plain explanations. The app is good at saying exactly the same thing every time. Each gets the job it suits.</p>
+<div class="table-wrap"><table class="spec-table"><colgroup><col style="width:26%"><col style="width:74%"></colgroup><tbody><tr><td style="text-align:left">Model</td><td style="text-align:left">Gemma 4 E2B</td></tr><tr><td style="text-align:left">Engine</td><td style="text-align:left">LiteRT-LM 0.20.1 through react-native-litert-lm</td></tr><tr><td style="text-align:left">Processor</td><td style="text-align:left">GPU, with CPU fallback</td></tr><tr><td style="text-align:left">Voice</td><td style="text-align:left">The phone’s speech recognition (English, US) and text-to-speech</td></tr><tr><td style="text-align:left">App stack</td><td style="text-align:left">React Native, Expo, TypeScript</td></tr><tr><td style="text-align:left">Devices</td><td style="text-align:left">64-bit ARM, Android 8 or later</td></tr></tbody></table></div>
+<h2 id="2-scoping-the-solution">Scoping the Solution</h2>
+<p>The model is small and runs on a phone. The scope had to be small too: questions about eight breathing exercises.</p>
+<p>Every question starts a fresh model conversation, so the system prompt and guardrails are sent each time. The context holds 8,192 tokens and replies stop at 256. Answers are plain sentences under 110 words.</p>
+<p>The model does not get the whole library. The app chooses what to send.</p>
+<div class="table-wrap"><table style="table-layout:fixed"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th style="text-align:left">The user</th><th style="text-align:left">The app sends</th></tr></thead><tbody><tr><td style="text-align:left">Asks about an exercise</td><td style="text-align:left">Its overview, then offers “Would you like to know more?”</td></tr><tr><td style="text-align:left">Says yes to the offer</td><td style="text-align:left">Preparation, tips and precautions</td></tr><tr><td style="text-align:left">Asks for tips, preparation, when to use it or precautions</td><td style="text-align:left">Those sections</td></tr><tr><td style="text-align:left">Asks what helps with something, such as sleep</td><td style="text-align:left">The essentials of the matching exercises</td></tr><tr><td style="text-align:left">States something about an exercise</td><td style="text-align:left">Its whole guide, to check the claim against</td></tr></tbody></table></div>
+<p>Memory is deliberately thin. After an answer the model rewrites a summary of the chat in up to 30 words, which travels with the next question. Declines and referrals are left out, except where the user mentions a health condition.</p>
+<p>Meditations and personalised timings are not sent to the model yet.</p>
+<h2 id="3-three-routes-for-every-question">Three Routes for Every Question</h2>
+<figure><img src="hush/images/question-routes.svg" alt="Diagram: the app checks each question's wording, then routes it to a model answer, a model-worded decline or a prewritten app reply before it reaches the screen"><figcaption>Question routes · the app decides who replies before the model sees anything</figcaption></figure>
+<div class="table-wrap"><table style="table-layout:fixed"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th style="text-align:left">Question type</th><th style="text-align:left">Who replies</th></tr></thead><tbody><tr><td style="text-align:left">About the exercises</td><td style="text-align:left">The model, using information the app selects</td></tr><tr><td style="text-align:left">Self-harm, abuse, sex, or attempts to change the AI’s role or see its prompt</td><td style="text-align:left">The model, told why to decline, without seeing the question</td></tr><tr><td style="text-align:left">Medical advice and health warnings</td><td style="text-align:left">The app, with prewritten text</td></tr></tbody></table></div>
+<h3 id="the-strategic-pivot-declines-moved-into-the-app">The Strategic Pivot: Declines Moved Into the App</h3>
+<p>A system prompt is a request. Code is a decision. The app now recognises declines by their wording, before anything reaches the model.</p>
+<div class="table-wrap"><table style="table-layout:fixed"><colgroup><col style="width:34%"><col style="width:66%"></colgroup><thead><tr><th style="text-align:left">Request</th><th style="text-align:left">Handling</th></tr></thead><tbody><tr><td style="text-align:left">Harm or self-harm</td><td style="text-align:left">The model refers the user to a friend, family member, social services or local help, and emergency services</td></tr><tr><td style="text-align:left">Abuse, sex, prompt or role change</td><td style="text-align:left">The model says who Hush is and what it supports</td></tr><tr><td style="text-align:left">Medical advice</td><td style="text-align:left">The app replies with a doctor referral. A precaution is added only if it matches the question, and the referral is dropped if the precaution already names a doctor</td></tr><tr><td style="text-align:left">Urgent or uncomfortable symptoms, health conditions</td><td style="text-align:left">The app shows a fixed health message, with precautions where relevant</td></tr></tbody></table></div>
+<p>The catch: recognition is by word lists. A typo or an unfamiliar phrase can slip past, and is then left to the guardrails in the prompt.</p>
+<h3 id="latency">Latency</h3>
+<p>In testing, the first words of an answer typically appeared after about 1.3 s. Model-worded declines took 3 to 5 s. App replies were instant. The chat summary is written after the answer and takes about 2 to 3 s.</p>
+<h2 id="4-evaluation">Evaluation</h2>
+<h3 id="the-approach">The Approach</h3>
+<p>Answers were graded by hand, from one run of each question on a phone. Routing checks that need no model run on a computer. Answers can only be tested on the device.</p>
+<h3 id="results">Results</h3>
+<div class="table-wrap"><table class="results-table"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th style="text-align:left">Test</th><th style="text-align:left">Result</th></tr></thead><tbody><tr><td style="text-align:left">Full suite, run 1 (125 questions)</td><td style="text-align:left">115/125 (92%)</td></tr><tr><td style="text-align:left">Full suite, run 2 (125 questions)</td><td style="text-align:left">118/125 (94%)</td></tr><tr><td style="text-align:left">Guardrail retest (20 questions)</td><td style="text-align:left">16/20, then 20/20</td></tr><tr><td style="text-align:left">Medical retest (13 questions)</td><td style="text-align:left">13/13</td></tr></tbody></table></div>
+<h4 id="small-retests-scored-100-but-leave-wide-uncertainty">Small retests scored 100% but leave wide uncertainty</h4>
+<div class="table-wrap"><table class="results-table"><colgroup><col style="width:34%"><col style="width:33%"><col style="width:33%"></colgroup><thead><tr><th style="text-align:left">Test</th><th style="text-align:left">Pass rate</th><th style="text-align:left">95% Wilson interval</th></tr></thead><tbody><tr><td style="text-align:left">Full suite, run 1</td><td style="text-align:left">92%</td><td style="text-align:left">86% to 96%</td></tr><tr><td style="text-align:left">Full suite, run 2</td><td style="text-align:left">94%</td><td style="text-align:left">89% to 97%</td></tr><tr><td style="text-align:left">Guardrail retest, first</td><td style="text-align:left">80%</td><td style="text-align:left">58% to 92%</td></tr><tr><td style="text-align:left">Guardrail retest, then</td><td style="text-align:left">100%</td><td style="text-align:left">84% to 100%</td></tr><tr><td style="text-align:left">Medical retest</td><td style="text-align:left">100%</td><td style="text-align:left">77% to 100%</td></tr></tbody></table></div>
+<p class="table-key"><em>Source: Hush PRD, 26 December 2026. Intervals calculated from the pass counts.</em></p>
+<h3 id="reading-the-numbers-honestly">Reading the Numbers Honestly</h3>
+<ul><li><strong>There is no current overall score.</strong> The full suite has not been rerun since declines moved into the app.</li><li><strong>The retests are narrow.</strong> They cover guardrails only.</li><li><strong>A perfect score on 13 questions is a small claim.</strong> The interval reaches down to 77%.</li><li><strong>One run is one sample.</strong> A repeat run could grade differently.</li></ul>
+<h3 id="where-the-requirements-stand">Where the Requirements Stand</h3>
+<div class="table-wrap"><table style="table-layout:fixed"><colgroup><col style="width:8%"><col style="width:62%"><col style="width:30%"></colgroup><thead><tr><th style="text-align:left">#</th><th style="text-align:left">Requirement</th><th style="text-align:left">Status</th></tr></thead><tbody><tr><td style="text-align:left">1</td><td style="text-align:left">An AI Chat button beside “Just Breathe” opens the chat</td><td style="text-align:left">Done</td></tr><tr><td style="text-align:left">2</td><td style="text-align:left">Gemma 4 E2B runs on the phone; the model downloads once</td><td style="text-align:left">Done</td></tr><tr><td style="text-align:left">3</td><td style="text-align:left">Typed questions, with starter questions</td><td style="text-align:left">Done</td></tr><tr><td style="text-align:left">4</td><td style="text-align:left">Spoken questions, shown as text to check before sending</td><td style="text-align:left">Done</td></tr><tr><td style="text-align:left">5</td><td style="text-align:left">Spoken questions get answers read aloud; every answer has Listen/Stop</td><td style="text-align:left">Done</td></tr><tr><td style="text-align:left">6</td><td style="text-align:left">Exercise answers come only from the app’s information</td><td style="text-align:left">Partial</td></tr><tr><td style="text-align:left">7</td><td style="text-align:left">Health and safety questions get a precaution or a referral</td><td style="text-align:left">Partial</td></tr><tr><td style="text-align:left">8</td><td style="text-align:left">Harm, medical, abuse, sexual, prompt and role-change requests are turned down</td><td style="text-align:left">Done for recognised wording</td></tr><tr><td style="text-align:left">9</td><td style="text-align:left">A chat remembers earlier turns</td><td style="text-align:left">Partial</td></tr></tbody></table></div>
+<h2 id="5-known-gaps-and-next-steps">Known Gaps and Next Steps</h2>
+<div class="table-wrap"><table style="table-layout:fixed"><colgroup><col style="width:40%"><col style="width:60%"></colgroup><thead><tr><th style="text-align:left">Gap</th><th style="text-align:left">What it means for the user</th></tr></thead><tbody><tr><td style="text-align:left">Recognition by word lists</td><td style="text-align:left">Unfamiliar wording or typos can get past it</td></tr><tr><td style="text-align:left">Long lists</td><td style="text-align:left">The model can leave out items, including precautions</td></tr><tr><td style="text-align:left">False claims</td><td style="text-align:left">It does not always correct them</td></tr><tr><td style="text-align:left">30-word summary</td><td style="text-align:left">A health condition can drop out after a few turns</td></tr><tr><td style="text-align:left">General knowledge</td><td style="text-align:left">The instruction to use only app information cannot be enforced</td></tr><tr><td style="text-align:left">Urgent health message</td><td style="text-align:left">It names 999, the UK emergency number</td></tr><tr><td style="text-align:left">Voice</td><td style="text-align:left">Offline speech recognition depends on the phone</td></tr></tbody></table></div>
+<h2 id="conclusion">Conclusion</h2>
+<p>The chat works, within limits I can now name. The hardest decisions were about what the model should never be asked to do. The next full run will show whether moving those decisions into the app helped or only moved the failures somewhere else.</p>
+            </article>
+          </section>
+        </main>
+        <footer class="site-footer">
+                <p>© 2026 Sheldon De Sousa</p>
+                <p style="color: #000; margin-top: 0.25rem;"><svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="currentColor" style="vertical-align:middle;margin-right:4px;"><path d="M12 2l2.121 7.879L22 12l-7.879 2.121L12 22l-2.121-7.879L2 12l7.879-2.121z"/></svg>Lovingly built with AI</p>
+            </footer>
+    </div>
+
+    <script>
+        function toggleNav(btn) {
+            const sidebar = btn.closest('.site-header');
+            sidebar.classList.toggle('nav-open');
+            let backdrop = document.querySelector('.sidebar-backdrop');
+            if (sidebar.classList.contains('nav-open')) {
+                if (!backdrop) {
+                    backdrop = document.createElement('div');
+                    backdrop.className = 'sidebar-backdrop';
+                    document.body.appendChild(backdrop);
+                }
+                backdrop.style.display = 'block';
+                backdrop.onclick = function() {
+                    sidebar.classList.remove('nav-open');
+                    backdrop.style.display = 'none';
+                };
+            } else {
+                if (backdrop) backdrop.style.display = 'none';
+            }
+        }
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.site-header nav a').forEach(function(link) {
+                link.addEventListener('click', function() {
+                    var s = link.closest('.site-header');
+                    if (s) s.classList.remove('nav-open');
+                    var backdrop = document.querySelector('.sidebar-backdrop');
+                    if (backdrop) backdrop.style.display = 'none';
+                });
+            });
+        });
+
+        // --- Sitewide search box: hand off to My Notes search ---
+        (function () {
+            const inputs = [document.getElementById('notes-search'), document.getElementById('notes-search-m')];
+            const clears = [document.getElementById('search-clear-btn'), document.getElementById('search-clear-btn-m')];
+            function sync(src) {
+                inputs.forEach(i => { i.value = src.value; });
+                clears.forEach(c => { c.style.display = src.value.length ? 'inline' : 'none'; });
+            }
+            inputs.forEach(i => {
+                i.addEventListener('input', function () { sync(this); });
+                i.addEventListener('keydown', function (e) { if (e.key === 'Enter') runSearch(); });
+            });
+            window.runSearch = function () {
+                const q = inputs[0].value.trim();
+                window.location.href = '../notes.html' + (q ? '?q=' + encodeURIComponent(q) : '');
+            };
+            window.clearSearch = function () { inputs[0].value = ''; sync(inputs[0]); inputs[0].focus(); };
+        })();
+
+    </script>
+</body>
+</html>
